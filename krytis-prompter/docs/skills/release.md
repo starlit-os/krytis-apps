@@ -16,6 +16,12 @@ the bare default prefix would close another app's release PR. The tags before th
 move to krytis-apps were `v0.1.0` and `v0.1.1`. They were renamed when the history
 was imported, so release-plz finds the last release through `git_tag_name`.
 
+**Known problem:** release-plz's `git_only` mode opens the git repository at the
+Cargo project's directory without searching upward, so it fails in an app tree
+with `could not find repository at '…/krytis-prompter'`. Until
+[krytis-apps#4](https://github.com/starlit-os/krytis-apps/issues/4) settles the
+release tooling, `mise run release-preview`, `release-pr` and `release` fail here.
+
 ## What opens a release PR
 
 `release-plz.toml` includes user-visible `feat` and `fix` commits plus explicit

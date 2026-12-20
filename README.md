@@ -30,6 +30,11 @@ Each app has its own version and its own tags, `<app>-v<version>` (for example
 element for an app tracks only that app's tags. An app's tree explains its release
 flow in its `docs/skills/release.md`.
 
+release-plz does not yet work in this layout: it expects the Cargo project at the
+repository root. The release tooling is open in
+[#4](https://github.com/starlit-os/krytis-apps/issues/4); until then nothing is
+released from here.
+
 `krytis-prompter` moved here from `kitten-lily/krytis-prompter` with its history,
 rewritten into its tree. Its tags `v0.1.0` and `v0.1.1` became
 `krytis-prompter-v0.1.0` and `krytis-prompter-v0.1.1`. The rewritten commits carry
