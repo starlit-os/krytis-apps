@@ -23,6 +23,12 @@ jobs:
     name: Checks
     runs-on: ubuntu-26.04
     timeout-minutes: 20
+    # The repo holds one tree per app (README.md § Layout). This job checks
+    # krytis-prompter's tree, and runs on every PR: `Checks` is a required
+    # check, so a path filter would leave PRs that don't touch the tree pending.
+    defaults:
+      run:
+        working-directory: krytis-prompter
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -48,6 +54,8 @@ jobs:
           # `mise install` itself when mise.lock exists.
           # renovate: datasource=github-releases depName=jdx/mise
           version: 2026.10.25
+          # The tree's mise.toml pins the tools, not the repo root.
+          working_directory: krytis-prompter
 
       - name: mise.lock matches mise.toml
         run: mise run mise-lock --check

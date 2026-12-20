@@ -16,6 +16,10 @@
 
 set -euo pipefail
 
+# The Renovate config is repo-wide (.github/renovate.json5 at the repository
+# root, covering every app's tree), so Renovate runs from the root.
+cd "$(git rev-parse --show-toplevel)"
+
 IMAGE="ghcr.io/renovatebot/renovate:latest"
 LOG_LEVEL="${usage_log_level:-info}"
 export LOG_LEVEL

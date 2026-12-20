@@ -24,7 +24,10 @@
 
 set -uo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+# This app's tree, not the repository root: the checks cover one app, and its
+# docs cite paths relative to the tree (the repository root's README, Layout).
+# git grep and git ls-files search only below the working directory.
+cd "${MISE_CONFIG_ROOT:?docs-links runs as a mise task}"
 
 NOT_CHANGELOG=':(exclude)CHANGELOG.md'
 
