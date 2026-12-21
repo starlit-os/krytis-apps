@@ -98,29 +98,38 @@ job-level only, and a job that calls a reusable workflow can't carry it.
 On a new repository, leave `RELEASE_APP_CLIENT_ID` unset. The job skips until it
 is set, so an unprovisioned repository doesn't fail every push to `main`.
 
-The App must belong to `starlit-os` or be installable there. The private
-`kitten-lily-release` App this tree used in `kitten-lily/krytis-prompter` can only
-be installed on the account that owns it, so it cannot serve this repository. The
-App is the org's `krytis-tracking-bot` (integration `4895119`). Provision it in
-this order:
+The App is `krytis-apps-release`: org-owned, installable only on `starlit-os`,
+installed only on this repository, with contents, pull requests and issues write
+and no webhook. It does nothing else, so its key is the only one that can create
+release tags here. Not `krytis-tracking-bot`: an App's key mints tokens for every
+repository the App is installed on, so sharing it would let Krytis's hourly
+tracking key tag prompter releases, and a leaked release key write to krytis.
+Permissions are per App, too, so the issues write release-please needs would
+reach krytis. Not the private `kitten-lily-release` App this tree used in
+`kitten-lily/krytis-prompter`: it can only be installed on the account that owns
+it.
 
-1. Add `starlit-os/krytis-apps` to the App's installation, with contents, pull
-   requests and issues write.
-2. Create the labels `autorelease: pending` and `autorelease: tagged`.
-3. Create the `release` environment, with deployments limited to the `main`
-   branch, and add `RELEASE_APP_PRIVATE_KEY` to it directly. Never pass the private
-   key through an issue, pull request or chat. Secrets are write-only, so a key
-   that exists only as another repository's secret cannot be reused: generate a
-   new key in the App's settings and keep the `.pem` in the maintainer's password
-   manager. An App holds several active keys, so a new one does not break
-   repositories still using an older key.
-4. Create the `Release tags` ruleset for `refs/tags/*-v*`, with the App's
-   integration as an `always` bypass actor and creation, update, deletion and
-   non-fast-forward restricted.
-5. Set the repository variable `RELEASE_APP_CLIENT_ID` to the App's client ID.
+Provision it in this order. Never pass the private key through an issue, pull
+request or chat.
+
+1. In starlit-os's Developer settings, create the App: webhook inactive,
+   repository permissions contents, pull requests and issues read and write,
+   installable only on this account. Note its client ID and App ID.
+2. Generate a private key and keep the `.pem` in the maintainer's password
+   manager.
+3. Install the App on `starlit-os/krytis-apps` only.
+4. Create the labels `autorelease: pending` and `autorelease: tagged`.
+5. Create the `release` environment, with deployments limited to the `main`
+   branch, then add `RELEASE_APP_PRIVATE_KEY` to it from the file
+   (`gh secret set RELEASE_APP_PRIVATE_KEY --env release < <file>.pem`) and
+   delete the downloaded file.
+6. Create the `Release tags` tag ruleset for `*-v*`, with the App as an
+   `always` bypass actor and creation, update, deletion and non-fast-forward
+   restricted.
+7. Set the repository variable `RELEASE_APP_CLIENT_ID` to the App's client ID.
    Set it last, because it is the workflow's bootstrap guard.
 
-GitHub rejects step 4 with `Actor <app-name> integration must be part of the
+GitHub rejects step 6 with `Actor <app-name> integration must be part of the
 ruleset source or owner organization` while the App is not installed. Do
 not work around that by creating the ruleset without a bypass: it makes every
 release tag impossible.
