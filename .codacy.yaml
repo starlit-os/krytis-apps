@@ -1,0 +1,4 @@
+# Generated lockfiles: Codacy's file-size check flags them, and nobody edits
+# them by hand. Cargo.lock is not flagged and stays analysed for advisories.
+exclude_paths:
+  - "**/package-lock.json"
