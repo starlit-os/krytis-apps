@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Report it privately through GitHub:
-[Security → Report a vulnerability](https://github.com/kitten-lily/krytis-prompter/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/starlit-os/krytis-apps/security/advisories/new).
 Please don't open a public issue for it, and don't put a working exploit in a pull
 request.
 
@@ -15,7 +15,7 @@ with the next image that builds that release.
 
 ## Supported versions
 
-Only the latest release gets fixes. Releases are the `v*` tags.
+Only the latest release gets fixes. Releases are the `krytis-prompter-v*` tags.
 
 ## What is in scope
 

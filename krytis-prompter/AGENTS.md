@@ -45,7 +45,7 @@ Stop for maintainer approval before merging any of these:
 - **Security:** secret handling, libgcr FFI, D-Bus caller isolation or name ownership.
 - **Breakage:** unlock-path behavior, activation or installation paths.
 - **Design:** new protocol behavior, dependencies, UI behavior or subsystem shape.
-- **Release:** creating a `v*` tag or GitHub Release.
+- **Release:** creating a `krytis-prompter-v*` tag or GitHub Release.
 
 Implementation and testing may proceed after the maintainer chooses the design.
 The maintainer remains accountable for every decision.

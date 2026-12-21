@@ -1,6 +1,6 @@
 [Unit]
 Description=GTK4 Secret Service prompter
-Documentation=https://github.com/kitten-lily/krytis-prompter
+Documentation=https://github.com/starlit-os/krytis-apps/tree/main/krytis-prompter
 
 [Service]
 Type=dbus

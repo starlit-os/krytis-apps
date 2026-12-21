@@ -6,7 +6,7 @@ edition = "2024"
 # pinned in mise.toml.
 rust-version = "1.99"
 description = "Standalone GTK4 org.gnome.keyring.SystemPrompter for krytis"
-repository = "https://github.com/kitten-lily/krytis-prompter"
+repository = "https://github.com/starlit-os/krytis-apps"
 license = "MIT"
 publish = false
 

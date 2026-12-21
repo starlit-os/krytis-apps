@@ -1,7 +1,7 @@
 name: Release
 
 # release-plz keeps a release PR open with the next version and changelog. Its
-# merge creates the v<version> tag and publishes a GitHub Release with that
+# merge creates the krytis-prompter-v<version> tag and publishes a GitHub Release with that
 # version's changelog. There is nothing to attach: krytis tracks the tags and
 # builds the crate from source. docs/skills/release.md.
 
@@ -27,6 +27,10 @@ jobs:
     # only the run for a release PR's merge does anything.
     runs-on: ubuntu-26.04
     timeout-minutes: 15
+    # krytis-prompter's tree (README.md § Layout).
+    defaults:
+      run:
+        working-directory: krytis-prompter
     steps:
       # A GITHUB_TOKEN-made tag or PR triggers no workflows, so the release PR
       # would get no Checks run (docs/skills/release.md § The token).
@@ -41,7 +45,8 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # release-plz reads the v* tags and the history since the last one.
+          # release-plz reads the krytis-prompter-v* tags and the history since
+          # the last one.
           fetch-depth: 0
           persist-credentials: false
 
@@ -50,6 +55,7 @@ jobs:
           # The mise that last wrote mise.lock (docs/skills/ci.md § Pinning mise).
           # renovate: datasource=github-releases depName=jdx/mise
           version: 2026.10.25
+          working_directory: krytis-prompter
 
       - name: Tag and release a merged release PR
         run: mise run release
@@ -69,13 +75,17 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-26.04
     timeout-minutes: 15
+    # krytis-prompter's tree (README.md § Layout).
+    defaults:
+      run:
+        working-directory: krytis-prompter
     steps:
       - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          # Commit to the release-plz-* branch and open or update its PR.
+          # Commit to the release-plz-krytis-prompter-* branch and open or update its PR.
           permission-contents: write
           permission-pull-requests: write
 
@@ -88,6 +98,7 @@ jobs:
         with:
           # renovate: datasource=github-releases depName=jdx/mise
           version: 2026.10.25
+          working_directory: krytis-prompter
 
       - name: Open or update the release PR
         run: mise run release-pr

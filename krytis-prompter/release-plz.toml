@@ -1,14 +1,25 @@
 # release-plz: a release PR bumps Cargo.toml/Cargo.lock and CHANGELOG.md, and
-# merging it tags v<version> and publishes a GitHub Release; krytis tracks the
-# tag and builds it from source. There are no binary assets to attach.
+# merging it tags krytis-prompter-v<version> and publishes a GitHub Release;
+# krytis tracks the tag and builds it from source. There are no binary assets to attach.
 # docs/skills/release.md explains each setting; preview with `mise run release-preview`.
 
 [workspace]
-# Versions come from v* tags, not crates.io, and `cargo publish` is skipped
-# (Cargo.toml's `publish = false` would refuse it anyway).
+# Versions come from krytis-prompter-v* tags, not crates.io, and `cargo publish`
+# is skipped (Cargo.toml's `publish = false` would refuse it anyway).
 git_only = true
-# Tag only when the merged commit belongs to a release-plz-* PR. Every other
-# merge to main, Renovate's included, only updates the open release PR.
+# krytis-apps versions each app on its own (the repository root's README,
+# Layout). The package name keeps one app's tags, release PRs and GitHub
+# Releases apart from another's. The branch prefix also scopes the release job,
+# which acts only on a merged PR from a branch with this prefix, and
+# release-plz's closing of outdated release PRs, which would otherwise close
+# another app's.
+git_tag_name = "{{ package }}-v{{ version }}"
+git_release_name = "{{ package }} v{{ version }}"
+pr_name = "chore: release {{ package }} v{{ version }}"
+pr_branch_prefix = "release-plz-krytis-prompter-"
+# Tag only when the merged commit belongs to a release-plz-krytis-prompter-*
+# PR. Every other merge to main, Renovate's included, only updates the open
+# release PR.
 release_always = false
 # The crate's lib target (src/lib.rs) exists only for its own binary and
 # tests; nothing outside this repo links it, so its public API has no semver
