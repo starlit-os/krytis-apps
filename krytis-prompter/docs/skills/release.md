@@ -83,8 +83,17 @@ release-please finds a merged release PR only by its `autorelease: pending`
 label, and marks it `autorelease: tagged` once released. Both labels must exist.
 
 The job runs only on `main`, because the App bypasses the `Release tags` ruleset.
-Its private key is in the `release` environment, which only `main` can use; a
-repository secret would be readable by a workflow pushed to any branch.
+Its private key is in the `release` environment, which only `main` can use. A
+repository secret would be readable by a workflow pushed to any branch: Krytis
+showed it by reading its tracking key from a throwaway branch
+([krytis#2168](https://github.com/starlit-os/krytis/issues/2168)). The job's
+`if: github.ref == 'refs/heads/main'` is no gate on its own, since a branch can
+change it; the environment's branch policy is. `deployment: false` keeps each run
+from writing a deployment record and still enforces the policy.
+
+Create the environment and its branch policy by hand before anything runs the job:
+GitHub creates a missing environment on first use, unprotected. `environment:` is
+job-level only, and a job that calls a reusable workflow can't carry it.
 
 On a new repository, leave `RELEASE_APP_CLIENT_ID` unset. The job skips until it
 is set, so an unprovisioned repository doesn't fail every push to `main`.

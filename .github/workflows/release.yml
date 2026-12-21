@@ -33,9 +33,14 @@ jobs:
     # the `release` environment holds its key, so an unprovisioned repository
     # doesn't fail every push to main.
     if: github.ref == 'refs/heads/main' && vars.RELEASE_APP_CLIENT_ID != ''
-    # Holds RELEASE_APP_PRIVATE_KEY, and only main may use it. A repository
-    # secret would be readable by a workflow pushed to any branch.
-    environment: release
+    # Holds RELEASE_APP_PRIVATE_KEY, and only main may use it: the branch
+    # policy is the gate, the `if:` above alone is not. A repository secret
+    # would be readable by a workflow pushed to any branch (krytis#2168).
+    # `deployment: false`: no deployment record per push to main; the branch
+    # policy still applies (krytis, tested 2026-12-21).
+    environment:
+      name: release
+      deployment: false
     # One at a time, so two runs don't push to a release branch at once. A newer
     # pending run replacing an older one is fine: release-please reads main as
     # it is when the run starts, tags first, and then rebuilds the PRs.
