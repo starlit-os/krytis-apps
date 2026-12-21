@@ -10,7 +10,7 @@
 # junction, never ahead of it. docs/skills/mise.md § The Rust pin.
 rust = { version = "1.99.1", components = "clippy,rustfmt" }
 # Parses the #USAGE headers in mise/tasks/*.
-usage = "7.1.5"
+usage = "7.7.0"
 
 [settings]
 # mise.lock is committed. `mise install` can create it implicitly, with whatever

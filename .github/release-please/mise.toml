@@ -9,7 +9,7 @@
 # keeps it in updates.
 node = "24.24.0"
 # Parses the #USAGE headers in mise/tasks/*.
-usage = "7.1.5"
+usage = "7.7.0"
 
 [settings]
 # mise.lock is committed; refresh it with `mise run mise-lock`.
