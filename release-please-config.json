@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.13.1/schemas/config.json",
+  "separate-pull-requests": true,
+  "include-component-in-tag": true,
+  "ignore-pull-request-overrides": true,
+  "pull-request-title-pattern": "chore: release${component} ${version}",
+  "changelog-sections": [
+    { "type": "feat", "section": "Added" },
+    { "type": "fix", "section": "Fixed" },
+    { "type": "perf", "section": "Fixed" },
+    { "type": "revert", "section": "Fixed" },
+    { "type": "deps", "section": "Dependencies" },
+    { "type": "docs", "section": "Documentation", "hidden": true },
+    { "type": "chore", "section": "Miscellaneous", "hidden": true },
+    { "type": "ci", "section": "CI", "hidden": true },
+    { "type": "build", "section": "Build", "hidden": true },
+    { "type": "test", "section": "Tests", "hidden": true },
+    { "type": "refactor", "section": "Refactoring", "hidden": true },
+    { "type": "style", "section": "Style", "hidden": true }
+  ],
+  "packages": {
+    "krytis-prompter": {
+      "release-type": "rust",
+      "component": "krytis-prompter",
+      "versioning": "calver",
+      "changelog-path": "CHANGELOG.md",
+      "pull-request-footer": "Before merging: Checks passed on this PR, `mise run live-check` passed on its head, and the version in the title is the next calendar version (krytis-prompter/docs/skills/release.md § Cutting a release). Merging tags it and publishes the GitHub Release. Krytis builds the tag into its image, where it answers every keyring unlock prompt."
+    }
+  }
+}

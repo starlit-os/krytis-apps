@@ -18,7 +18,7 @@
 # `--untracked` on every git grep is load-bearing: plain git grep only sees the
 # index, so a doc written but not yet `git add`ed would pass here and fail in CI.
 #
-# CHANGELOG.md is skipped. release-plz writes it from commit subjects, and it is
+# CHANGELOG.md is skipped. release-please writes it from commit subjects, and it is
 # a record of what each release said: a reference in it that later stops
 # resolving is history, not something to fix. docs/skills/release.md § The changelog.
 

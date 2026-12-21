@@ -23,7 +23,8 @@ development files, and the tests need `dbus-daemon`; [`README.md`](README.md)
   ([`AGENTS.md`](AGENTS.md) § Tasks and verification).
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org).
   Releases are cut from them ([`docs/skills/release.md`](docs/skills/release.md)):
-  `feat` and `fix` are for changes to the program, `ci` and `chore` for tooling.
+  `feat` and `fix` are for changes to the program, `ci`, `build` and `chore` for
+  tooling, never `fix(<tool>)`. Never add a `Release-As:` line: Checks rejects it.
 - Sign your commits, so GitHub shows them as Verified.
 
 Pull requests are merged with a merge commit, never squashed or rebased.

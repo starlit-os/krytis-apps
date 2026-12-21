@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#MISE description="Print the releases and release PRs the release workflow would make from main on GitHub, changing nothing"
+
+# release-please reads the config, the manifest, tags and commits from GitHub,
+# not from this checkout, so this previews origin's main: push a change to
+# preview it. The token is borrowed from gh and only reads.
+# krytis-prompter/docs/skills/release.md § Previewing a release.
+
+set -euo pipefail
+
+if [[ $# -gt 0 ]]; then
+    echo "release-preview takes no arguments (got: $*)" >&2
+    exit 2
+fi
+
+cd "${MISE_CONFIG_ROOT:?release-preview runs as a mise task}"
+GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}"
+: "${GITHUB_TOKEN:?release-preview needs GITHUB_TOKEN, or a logged-in gh}"
+export GITHUB_TOKEN
+[[ -d node_modules ]] || npm ci --ignore-scripts --no-audit --no-fund
+node run.cjs --dry-run

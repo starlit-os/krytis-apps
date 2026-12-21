@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#MISE description="Install the pinned release-please (no install scripts) and run the calver tests"
+
+# npm ci, not npm install: it installs exactly package-lock.json and fails if
+# package.json disagrees with it. --ignore-scripts: none of the 163 packages
+# needs an install script, and the release job runs them next to a token that
+# can tag releases. krytis-prompter/docs/skills/release.md § Supply chain.
+
+set -euo pipefail
+
+cd "${MISE_CONFIG_ROOT:?test runs as a mise task}"
+npm ci --ignore-scripts --no-audit --no-fund
+node --test
