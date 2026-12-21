@@ -74,6 +74,14 @@ skips it; later path renames must not rewrite release history. release-please
 inserts each new entry above the first `## [` heading, so the header has no
 `## [Unreleased]` section.
 
+Merge commits are read too. A human merge ("Merge pull request #N from …") isn't a
+Conventional Commit and is skipped, but Renovate's automerge writes the PR title
+as the merge commit's subject and repeats it in the body, and release-please reads
+each Conventional Commit line in a body as one more change. The
+`dedupe-commits` plugin (`.github/release-please/dedupe.cjs`) keeps one entry per
+type, scope and message, ignoring a trailing ` (#N)`, so such an update shows once,
+with its PR link. Without it the first release PR listed one update three times.
+
 ## The token
 
 A PR or tag made by the default `GITHUB_TOKEN` does not start other workflows, so

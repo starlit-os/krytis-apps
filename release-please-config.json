@@ -3,6 +3,7 @@
   "separate-pull-requests": true,
   "include-component-in-tag": true,
   "ignore-pull-request-overrides": true,
+  "plugins": ["dedupe-commits"],
   "pull-request-title-pattern": "chore: release${component} ${version}",
   "changelog-sections": [
     { "type": "feat", "section": "Added" },

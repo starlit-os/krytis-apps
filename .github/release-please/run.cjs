@@ -12,7 +12,8 @@
 'use strict';
 
 const { GitHub, Manifest } = require('release-please');
-const { register } = require('./calver.cjs');
+const calver = require('./calver.cjs');
+const dedupe = require('./dedupe.cjs');
 
 const CONFIG = 'release-please-config.json';
 const MANIFEST = '.release-please-manifest.json';
@@ -27,7 +28,8 @@ async function main() {
   if (!token) throw new Error('GITHUB_TOKEN is not set');
   const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'starlit-os/krytis-apps').split('/');
 
-  register();
+  calver.register();
+  dedupe.register();
   const github = await GitHub.create({ owner, repo, token, defaultBranch: branch });
   // A Release-As footer or a version override in a PR body would bypass calver, and
   // BuildStream tracks the highest version, so a stray one would pin Krytis to it.
