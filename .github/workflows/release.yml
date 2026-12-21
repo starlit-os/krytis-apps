@@ -54,7 +54,7 @@ jobs:
         with:
           # The mise that last wrote mise.lock (docs/skills/ci.md § Pinning mise).
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.10.25
+          version: 2026.12.14
           working_directory: krytis-prompter
 
       - name: Tag and release a merged release PR
@@ -97,7 +97,7 @@ jobs:
       - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.10.25
+          version: 2026.12.14
           working_directory: krytis-prompter
 
       - name: Open or update the release PR
