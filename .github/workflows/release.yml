@@ -34,7 +34,7 @@ jobs:
     steps:
       # A GITHUB_TOKEN-made tag or PR triggers no workflows, so the release PR
       # would get no Checks run (docs/skills/release.md § The token).
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
@@ -80,7 +80,7 @@ jobs:
       run:
         working-directory: krytis-prompter
     steps:
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
