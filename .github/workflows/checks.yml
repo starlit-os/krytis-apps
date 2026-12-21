@@ -31,6 +31,10 @@ jobs:
         working-directory: krytis-prompter
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The Release-As check below reads every commit in the PR.
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Install system build dependencies
         # The gtk4, gtk4-layer-shell and gcr-4 crates' -sys builds find their C
@@ -70,3 +74,34 @@ jobs:
 
       - name: Docs references
         run: mise run docs-links
+
+      # The release tooling (.github/release-please/), in this job because
+      # `Checks` is the only required status. It has its own mise.toml and
+      # mise.lock, so mise-action above installed only the tree's tools.
+      - name: Release tooling's mise.lock matches its mise.toml
+        working-directory: .github/release-please
+        # mise-action trusted only the tree's config.
+        run: |
+          mise trust mise.toml
+          mise install --locked
+          mise run mise-lock --check
+
+      - name: Release tooling tests
+        working-directory: .github/release-please
+        run: mise run test
+
+      - name: No Release-As overrides
+        # BuildStream tracks the highest version tag, so a release forced to a
+        # version above the calendar (Release-As: 3000.1.1) would pin Krytis to
+        # it for good. release-please ignores PR-body overrides by config, not
+        # commit footers (krytis-prompter/docs/skills/release.md § Versions).
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git log --format='%H%n%B' "$BASE..$HEAD" | grep -Ei '^[[:space:]]*release-as:'; then
+            echo "::error::A commit in this PR has a Release-As: line. Reword it; versions are calendar-only."
+            exit 1
+          fi

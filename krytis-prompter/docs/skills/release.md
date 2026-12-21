@@ -1,89 +1,157 @@
 # Releases
 
-release-plz maintains a release PR from Conventional Commit subjects. Merging
-that PR creates `krytis-prompter-v<version>` and a GitHub Release; the crate is
-not published and there are no binary assets. krytis tracks the tag and builds from source.
+release-please keeps a release PR open from the Conventional Commits that touch
+this tree. Merging it creates `krytis-prompter-v<version>` and a GitHub Release;
+the crate is not published and there are no binary assets. Krytis tracks the tag
+and builds from source.
+
+The release tooling serves every app in krytis-apps and lives at the repository
+root: `release-please-config.json`, `.release-please-manifest.json`,
+`.github/workflows/release.yml` and `.github/release-please/` (the versioning
+strategy, its runner and tests, and their own `mise.toml`). This page documents it
+for all of them.
+
+## Versions
+
+Versions are calendar versions, `<year>.<month>.<n>`: `2026.12.1`, `2026.12.2`,
+`2027.1.1`. The month is 1–12 with no leading zero, because Cargo needs SemVer and
+SemVer forbids leading zeros. `<n>` counts this app's releases in that month and
+restarts at 1 each month. The month is UTC, the same clock as the changelog dates.
+The first release from krytis-apps follows `0.1.1`.
+
+release-please has no calendar mode. `.github/release-please/calver.cjs` registers
+a `calver` versioning strategy through release-please's public API, and `run.cjs`
+drives the public `Manifest` API, as release-please-action does. Commit types
+decide whether a release happens, never the version.
+
+A release PR keeps the version it was built with until something rebuilds it. A
+PR built in December and merged in January tags `2026.12.n`, which is harmless:
+`2027.1.1` still sorts higher. The workflow also runs at 00:05 UTC on the 1st of
+each month to rebuild open release PRs.
+
+**No version overrides.** BuildStream's `git_repo` track picks the highest version
+tag, not the newest. One release forced above the calendar
+(`Release-As: 3000.1.1`) would outrank every later tag in Krytis for good. So
+`ignore-pull-request-overrides` is set in the config and in `run.cjs`, the config
+has no `release-as`, and Checks fails on any commit in a PR with a `Release-As:`
+line.
 
 ## Tags in a repository of several apps
 
-krytis-apps versions each app on its own (the repository's
-[README](../../../README.md#layout)), so
-`release-plz.toml` names everything after the package: tags
-`krytis-prompter-v<version>`, release PRs from `release-plz-krytis-prompter-*`
-branches. release-plz closes outdated release PRs by branch prefix and the
-release job acts only on a merged PR whose branch has the prefix, so an app with
-the bare default prefix would close another app's release PR. The tags before the
-move to krytis-apps were `v0.1.0` and `v0.1.1`. They were renamed when the history
-was imported, so release-plz finds the last release through `git_tag_name`.
-
-**Known problem:** release-plz's `git_only` mode opens the git repository at the
-Cargo project's directory without searching upward, so it fails in an app tree
-with `could not find repository at '…/krytis-prompter'`. Until
-[krytis-apps#4](https://github.com/starlit-os/krytis-apps/issues/4) settles the
-release tooling, `mise run release-preview`, `release-pr` and `release` fail here.
+`include-component-in-tag` and `separate-pull-requests` give each app its own
+tags (`krytis-prompter-v<version>`), its own release PR (branch
+`release-please--branches--main--components--krytis-prompter`) and its own GitHub
+Release. release-please finds the last release from the tag for the manifest's
+version, and counts only commits that touch the app's path. The tags from before
+the move, `v0.1.0` and `v0.1.1`, were renamed to `krytis-prompter-v*` when the
+history was imported.
 
 ## What opens a release PR
 
-`release-plz.toml` includes user-visible `feat` and `fix` commits plus explicit
-lockfile maintenance. CI, docs and task-only commits do not create a release.
-Renovate dependency fixes use `fix(deps)` so they appear in the dependency group.
-The first matching changelog parser wins.
+Only the commit type counts, by `changelog-sections` in
+`release-please-config.json`:
+
+| Type | Changelog section |
+|---|---|
+| `feat` | Added |
+| `fix`, `perf`, `revert` | Fixed |
+| `deps` | Dependencies |
+| `docs`, `chore`, `ci`, `build`, `test`, `refactor`, `style` | hidden, no release |
+
+A breaking change (`chore!:`) releases even with a hidden type. Tooling changes use
+`ci`, `build` or `chore`, never `fix(<tool>)`: a `fix` would release the app and
+show up under Fixed.
+
+Renovate types Cargo updates and lock file maintenance `deps` with no scope
+(`deps: update rust crate zeroize to v1.9.2`), so they release the app.
+`mise run renovate-check --explain` shows each update's type. mise, GitHub Actions,
+Dockerfile and npm updates are `chore`.
 
 ## The changelog
 
 The changelog records what a release said at that time. `mise run docs-links`
-skips it; later path renames must not rewrite release history. Task scopes listed
-in the skip parser must include any new tooling-only task name.
+skips it; later path renames must not rewrite release history. release-please
+inserts each new entry above the first `## [` heading, so the header has no
+`## [Unreleased]` section.
 
 ## The token
 
-A PR or tag made by the default `GITHUB_TOKEN` does not start other workflows.
-Both release jobs mint a narrowly scoped GitHub App token: the release job writes
-contents, and the release-PR job writes contents and pull requests.
+A PR or tag made by the default `GITHUB_TOKEN` does not start other workflows, so
+the release PR would get no Checks run. The release job mints a GitHub App token
+with contents, pull requests and issues write. Issues write is for labels:
+release-please finds a merged release PR only by its `autorelease: pending`
+label, and marks it `autorelease: tagged` once released. Both labels must exist.
 
-On a new repository, leave `RELEASE_APP_CLIENT_ID` unset. The workflow jobs skip
-until the app is installed and both that variable and `RELEASE_APP_PRIVATE_KEY`
-exist; otherwise every push to `main` would fail at token creation.
+The job runs only on `main`, because the App bypasses the `Release tags` ruleset.
+Its private key is in the `release` environment, which only `main` can use; a
+repository secret would be readable by a workflow pushed to any branch.
+
+On a new repository, leave `RELEASE_APP_CLIENT_ID` unset. The job skips until it
+is set, so an unprovisioned repository doesn't fail every push to `main`.
 
 The App must belong to `starlit-os` or be installable there. The private
 `kitten-lily-release` App this tree used in `kitten-lily/krytis-prompter` can only
 be installed on the account that owns it, so it cannot serve this repository. The
-candidate is the org's `krytis-tracking-bot` (integration `4895119`, contents and
-pull requests write), already installed on selected `starlit-os` repositories.
-Provision it in this order:
+App is the org's `krytis-tracking-bot` (integration `4895119`). Provision it in
+this order:
 
-1. Add `starlit-os/krytis-apps` to the App's installation.
-2. Add `RELEASE_APP_PRIVATE_KEY` directly as an Actions secret; never pass the
-   private key through an issue, pull request or chat. Actions secrets are
-   write-only, so a key that exists only as another repository's secret cannot
-   be reused: generate a new key in the App's settings and keep the `.pem` in
-   the maintainer's password manager. An App holds several active keys, so a new
-   one does not break repositories still using an older key.
-3. Set `RELEASE_APP_CLIENT_ID` to the App's client ID. Set this last because it
-   is the workflow's bootstrap guard.
-4. Create the `Release tags` ruleset for `refs/tags/krytis-prompter-v*` (one
-   pattern per app, or `refs/tags/*-v*` for all of them), with the App's
+1. Add `starlit-os/krytis-apps` to the App's installation, with contents, pull
+   requests and issues write.
+2. Create the labels `autorelease: pending` and `autorelease: tagged`.
+3. Create the `release` environment, with deployments limited to the `main`
+   branch, and add `RELEASE_APP_PRIVATE_KEY` to it directly. Never pass the private
+   key through an issue, pull request or chat. Secrets are write-only, so a key
+   that exists only as another repository's secret cannot be reused: generate a
+   new key in the App's settings and keep the `.pem` in the maintainer's password
+   manager. An App holds several active keys, so a new one does not break
+   repositories still using an older key.
+4. Create the `Release tags` ruleset for `refs/tags/*-v*`, with the App's
    integration as an `always` bypass actor and creation, update, deletion and
    non-fast-forward restricted.
+5. Set the repository variable `RELEASE_APP_CLIENT_ID` to the App's client ID.
+   Set it last, because it is the workflow's bootstrap guard.
 
 GitHub rejects step 4 with `Actor <app-name> integration must be part of the
 ruleset source or owner organization` while the App is not installed. Do
 not work around that by creating the ruleset without a bypass: it makes every
 release tag impossible.
 
+## Supply chain
+
+`release-please` installs 163 npm packages, and they run next to a token that can
+create release tags.
+
+- `.github/release-please/package-lock.json` pins all of them. CI installs with
+  `npm ci --ignore-scripts`, so no install script runs.
+- Renovate's npm manager covers only that directory. Its updates never auto-merge,
+  wait seven days after release, and are left out of lock file maintenance.
+- The App tags any merged PR that has the pending label, a release-please branch
+  name and a title it can parse, and takes the version from the title. Check the
+  title before merging (§ Cutting a release).
+
+`mise -C .github/release-please run test`, from the repository root, installs the same way and runs the
+strategy's tests. Checks runs it on every PR.
+
 ## Previewing a release
 
-Fetch tags, then run `mise run release-preview`. It computes the next version and
-changelog without writing. The shared repository's tags are the version source;
-a stale local tag set gives a false preview.
+From the repository root, run
+`mise -C .github/release-please run release-preview`. It prints the tags the
+workflow would create and the release PRs it would open, with their versions and
+files, and changes nothing. release-please reads the config, tags and commits from
+GitHub, so this previews `main` on GitHub, not the local checkout. The token is
+borrowed from `gh`.
 
 ## Cutting a release
 
 1. Merge the implementation only after Checks and `mise run live-check` pass.
-2. Confirm the release workflow updated its release PR and that Checks ran on it.
-3. Replace the release PR body's `<sha>` with the exact live-checked head.
-4. The maintainer approves and merges the release PR.
-5. Confirm the `krytis-prompter-v<version>` tag and GitHub Release point at that
-   merge.
+2. Confirm the release workflow updated the release PR and that Checks ran on it.
+3. Run `mise run live-check` on the release PR's head.
+4. Check that the title's version is the next calendar version: this month's
+   `<year>.<month>.<n+1>`, or `.1` in a new month. If it carries last month,
+   rerun the release workflow from the Actions tab to rebuild it, and live-check
+   the new head.
+5. The maintainer approves and merges the release PR.
+6. Confirm the `krytis-prompter-v<version>` tag and GitHub Release point at that
+   merge, and that Krytis's track PR picks it up.
 
 The release is a human gate because this binary enters the keyring unlock path.

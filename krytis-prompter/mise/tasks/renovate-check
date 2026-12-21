@@ -62,8 +62,8 @@ const file = '.github/renovate.json5';
 const config = JSON5.parse(readFileSync(file, 'utf8'));
 // The rules as Renovate applies them, with config:recommended's presets
 // resolved: :semanticPrefixFixDepsChoreOthers decides each commit's type, which
-// release-plz.toml's release_commits reads. docs/skills/release.md § What opens
-// a release PR.
+// decides whether it releases the app. docs/skills/release.md § What opens a
+// release PR.
 const { config: resolved } = await resolveConfigPresets({ ...getConfig(), ...config });
 const managers = config.enabledManagers;
 const rules = config.packageRules ?? [];
@@ -118,7 +118,7 @@ const resolve = async (subject) => {
 const cell = (r) => `${verdict(r)} ${(r.semanticCommitType ?? '-').padEnd(5)}`;
 const width = Math.max(...subjects.map((s) => s.packageName.length), '(lock file maintenance)'.length);
 console.log(`==> ${file}: off = no PR, AUTO = auto-merged, hold = PR awaits a human;`);
-console.log('    then the commit type (fix/chore) when semantic commits are on\n');
+console.log('    then the commit type (deps/chore/…) when semantic commits are on\n');
 for (const manager of managers) {
   console.log(`  ${manager}`);
   for (const s of subjects.filter((s) => s.manager === manager)) {

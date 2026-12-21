@@ -4,8 +4,9 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   // An allowlist. A custom manager is silently skipped unless "custom.regex"
-  // is listed too. "dockerfile" covers containers/live-check.Containerfile.
-  "enabledManagers": ["cargo", "mise", "github-actions", "dockerfile", "custom.regex"],
+  // is listed too. "dockerfile" covers containers/live-check.Containerfile;
+  // "npm" covers .github/release-please, the only package.json.
+  "enabledManagers": ["cargo", "mise", "github-actions", "dockerfile", "npm", "custom.regex"],
   "baseBranchPatterns": ["main"],
   "pinDigests": true,
   // Commits are made through the GitHub API, which signs them (verified).
@@ -64,6 +65,10 @@
       // the age check is per release, and this update has none.
       "matchUpdateTypes": ["lockFileMaintenance"],
       "automerge": false,
+      // It moves crates the app is built from, so it releases the app: `deps`
+      // is the changelog's Dependencies section (release-please-config.json).
+      "semanticCommitType": "deps",
+      "semanticCommitScope": "",
       "prBodyNotes": [
         ":warning: Moves every transitive crate in `Cargo.lock` to its newest release, with no release-age wait. Review the diff for crates published in the last day before merging.",
       ],
@@ -78,15 +83,33 @@
       "rangeStrategy": "update-lockfile",
     },
     {
-      // A crate update changes the binary krytis builds, so it is a `fix` and
-      // opens the release PR (release-plz.toml's release_commits). Every one
-      // here is lockfile-only (the rule above), and config:recommended's
-      // :semanticPrefixFixDepsChoreOthers types lockfile updates `chore` (its
-      // last rule, `isLockfileUpdate = true`), which this overrides. Lock file
-      // maintenance has its own update type and stays `chore`.
+      // A crate update changes the binary krytis builds, so it releases the
+      // app: `deps` (no scope) is the changelog's Dependencies section in
+      // release-please-config.json. config:recommended's
+      // :semanticPrefixFixDepsChoreOthers would type these `chore(deps)`
+      // (its last rule, `isLockfileUpdate = true`), a hidden type that never
+      // releases. krytis-prompter/docs/skills/release.md § What opens a release PR.
       "matchManagers": ["cargo"],
       "matchUpdateTypes": ["major", "minor", "patch"],
-      "semanticCommitType": "fix",
+      "semanticCommitType": "deps",
+      "semanticCommitScope": "",
+    },
+    {
+      // release-please and its 163 packages run next to the token that tags
+      // releases, so a human reviews every update, a week after its release.
+      // `chore`: the release tooling is in no app's tree and releases nothing.
+      // krytis-prompter/docs/skills/release.md § Supply chain.
+      "matchManagers": ["npm"],
+      "automerge": false,
+      "minimumReleaseAge": "7 days",
+      "semanticCommitType": "chore",
+    },
+    {
+      // Lock file maintenance would move the whole npm tree with no release-age
+      // wait; it moves only through release-please updates above.
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "enabled": false,
     },
     {
       // These auto-merge unattended, so a hijacked release should not

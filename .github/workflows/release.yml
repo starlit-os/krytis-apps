@@ -1,106 +1,89 @@
 name: Release
 
-# release-plz keeps a release PR open with the next version and changelog. Its
-# merge creates the krytis-prompter-v<version> tag and publishes a GitHub Release with that
-# version's changelog. There is nothing to attach: krytis tracks the tags and
-# builds the crate from source. docs/skills/release.md.
+# release-please keeps one release PR open per app, carrying the next calendar
+# version (<year>.<month>.<n>, UTC) and its changelog. Merging it tags
+# <app>-v<version> and publishes a GitHub Release with that version's
+# changelog. There is nothing to attach: Krytis tracks the tags and builds each
+# app from source. The versioning strategy and the runner are in
+# .github/release-please/; krytis-prompter/docs/skills/release.md explains the
+# flow.
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+  # 00:05 UTC on the 1st: a release PR built last month carries last month's
+  # version until something rebuilds it. Monthly, not daily: each rebuild
+  # force-pushes the PR (its changelog header carries the date), which re-runs
+  # Checks and voids the live check done on the old head.
+  schedule:
+    - cron: '5 0 1 * *'
 
-# Writes go through the GitHub App token each job mints, scoped to that job.
-# The workflow's own GITHUB_TOKEN only reads, for the checkout.
+# Writes go through the GitHub App token the job mints. The workflow's own
+# GITHUB_TOKEN only reads, for the checkout.
 permissions:
   contents: read
 
 jobs:
   release:
     name: Release
+    # Only main: the App bypasses the Release tags ruleset, so a dispatch on
+    # another branch must not run that branch's scripts with its token.
     # Bootstrap guard: leave the variable unset until the App is installed and
-    # its private-key secret exists. An unprovisioned new repo must not fail
-    # every push to main.
-    if: vars.RELEASE_APP_CLIENT_ID != ''
-    # No concurrency group. A group keeps one pending run and cancels any older
-    # pending one, and `release` acts only on its own HEAD, so a release PR's
-    # merge queued behind a busy run would never be tagged. Runs can't collide:
-    # only the run for a release PR's merge does anything.
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    # krytis-prompter's tree (README.md § Layout).
-    defaults:
-      run:
-        working-directory: krytis-prompter
-    steps:
-      # A GITHUB_TOKEN-made tag or PR triggers no workflows, so the release PR
-      # would get no Checks run (docs/skills/release.md § The token).
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        id: token
-        with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          # Create the tag and the GitHub Release; find the PR HEAD came from.
-          permission-contents: write
-          permission-pull-requests: read
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # release-plz reads the krytis-prompter-v* tags and the history since
-          # the last one.
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
-        with:
-          # The mise that last wrote mise.lock (docs/skills/ci.md § Pinning mise).
-          # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.10.25
-          working_directory: krytis-prompter
-
-      - name: Tag and release a merged release PR
-        run: mise run release
-        env:
-          GITHUB_TOKEN: ${{ steps.token.outputs.token }}
-
-  release-pr:
-    name: Release PR
-    if: vars.RELEASE_APP_CLIENT_ID != ''
-    # After `release`: on the merge of a release PR, the new tag has to exist
-    # before the next version is worked out from it.
-    needs: release
-    # One at a time, so two runs don't push to the release branch at once. A
-    # newer pending run replacing an older one is fine: it sees a newer main.
+    # the `release` environment holds its key, so an unprovisioned repository
+    # doesn't fail every push to main.
+    if: github.ref == 'refs/heads/main' && vars.RELEASE_APP_CLIENT_ID != ''
+    # Holds RELEASE_APP_PRIVATE_KEY, and only main may use it. A repository
+    # secret would be readable by a workflow pushed to any branch.
+    environment: release
+    # One at a time, so two runs don't push to a release branch at once. A newer
+    # pending run replacing an older one is fine: release-please reads main as
+    # it is when the run starts, tags first, and then rebuilds the PRs.
     concurrency:
-      group: release-pr
+      group: release-please
       cancel-in-progress: false
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    # krytis-prompter's tree (README.md § Layout).
-    defaults:
-      run:
-        working-directory: krytis-prompter
     steps:
+      # A GITHUB_TOKEN-made PR or tag triggers no workflows, so the release PR
+      # would get no Checks run (krytis-prompter/docs/skills/release.md § The token).
       - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: token
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          # Commit to the release-plz-krytis-prompter-* branch and open or update its PR.
+          # Commit to release-please--* branches, create tags and Releases.
           permission-contents: write
+          # Open and update the release PRs.
           permission-pull-requests: write
+          # release-please finds a merged release PR only by its
+          # `autorelease: pending` label, which goes through the issues API.
+          permission-issues: write
 
+      # release-please reads tags, commits and files through the API, so the
+      # checkout only supplies the runner and its lockfiles.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
         with:
+          # The mise that last wrote mise.lock (krytis-prompter/docs/skills/ci.md
+          # § Pinning mise).
           # renovate: datasource=github-releases depName=jdx/mise
           version: 2026.10.25
-          working_directory: krytis-prompter
+          working_directory: .github/release-please
 
-      - name: Open or update the release PR
-        run: mise run release-pr
+      - name: Install release-please
+        # Exactly package-lock.json, and no install scripts: they would run
+        # next to the token above (krytis-prompter/docs/skills/release.md
+        # § Supply chain).
+        working-directory: .github/release-please
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Tag merged release PRs, then open or update release PRs
+        working-directory: .github/release-please
+        run: node run.cjs
         env:
           GITHUB_TOKEN: ${{ steps.token.outputs.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}

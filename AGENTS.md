@@ -12,8 +12,13 @@ checks. They are not repeated here.
 - Commits use Conventional Commits, are signed, and include an AI attribution
   trailer when an AI assistant contributed. A commit touches one app's tree, plus
   repository-wide files if needed. The scope names the app when it helps
-  (`fix(krytis-prompter): …`), but release-plz decides an app's releases from the
-  commits that touch its tree, not from the scope.
+  (`fix(krytis-prompter): …`), but release-please decides an app's releases from
+  the commits that touch its tree and their type, not from the scope. `feat`,
+  `fix`, `perf`, `revert` and `deps` release the app; tooling changes use `ci`,
+  `build` or `chore`, never `fix(<tool>)`.
+- Never add a `Release-As:` line to a commit or a release-as override anywhere:
+  versions are calendar-only, and Krytis tracks the highest tag, so one forced
+  version would outrank every later release. Checks fails on such a line.
 - Merge commits only. Never squash or rebase a pull request on GitHub.
 - The maintainer approves and merges. No WIP pull requests.
 - Each tree has its own `Cargo.lock`, `mise.toml` and versions. Do not turn the
@@ -24,10 +29,12 @@ checks. They are not repeated here.
 ## Adding an app
 
 1. Create the tree with its own `Cargo.toml`, `Cargo.lock`, `mise.toml`, mise
-   tasks, `AGENTS.md`, `README.md`, `CHANGELOG.md` and `release-plz.toml`. Copy
-   `krytis-prompter`'s `release-plz.toml` tag, release name, PR name and branch
-   prefix settings with the new package name.
-2. Add a job for it to `.github/workflows/checks.yml` and both jobs to
-   `.github/workflows/release.yml`, with the tree as working directory.
-3. Add its tag pattern to the `Release tags` ruleset.
-4. List it in [`README.md`](README.md).
+   tasks, `AGENTS.md`, `README.md` and `CHANGELOG.md`.
+2. Add a package entry to `release-please-config.json`, copying
+   `krytis-prompter`'s with the new path and component, and its current version
+   to `.release-please-manifest.json`. The release workflow needs no change.
+3. Add a job for it to `.github/workflows/checks.yml`, with the tree as working
+   directory.
+4. Add its tag pattern to the `Release tags` ruleset, unless the ruleset already
+   covers `refs/tags/*-v*`.
+5. List it in [`README.md`](README.md).

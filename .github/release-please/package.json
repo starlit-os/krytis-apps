@@ -1,0 +1,10 @@
+{
+  "name": "krytis-apps-release",
+  "private": true,
+  "description": "release-please with Krytis's calendar versioning (krytis-prompter/docs/skills/release.md)",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "release-please": "17.13.1"
+  }
+}

@@ -10,7 +10,7 @@ built from source into the Krytis image from its own release tags.
 ## Layout
 
 One tree per app, each a standalone Cargo package with its own `Cargo.lock`,
-`mise.toml`, mise tasks, docs, changelog and `release-plz.toml`. The trees are not
+`mise.toml`, mise tasks, docs and changelog. The trees are not
 one Cargo workspace. A dependency bump for one app never touches another app's
 lockfile, so each app's dependency graph, and the cargo sources Krytis vendors
 for it, changes only for that app. That keeps the review of
@@ -20,20 +20,20 @@ Code shared between apps goes in a crate of its own at the top level, used by
 path (`krytis-theme = { path = "../krytis-theme" }`). It is never released on its
 own: a change to it reaches an app with that app's next release.
 
-Repository-wide pieces live at the root: `.github/` (CI, release workflow,
-Renovate config), this README, `AGENTS.md`, `SECURITY.md` and the license.
+Repository-wide pieces live at the root: `.github/` (CI, the release workflow
+and its tooling in `.github/release-please/`, Renovate config), the release-please
+config and manifest, this README, `AGENTS.md`, `SECURITY.md` and the license.
 
 ## Versions and releases
 
-Each app has its own version and its own tags, `<app>-v<version>` (for example
-`krytis-prompter-v0.2.0`), set by release-plz from Conventional Commits. Krytis's
-element for an app tracks only that app's tags. An app's tree explains its release
-flow in its `docs/skills/release.md`.
-
-release-plz does not yet work in this layout: it expects the Cargo project at the
-repository root. The release tooling is open in
-[#4](https://github.com/starlit-os/krytis-apps/issues/4); until then nothing is
-released from here.
+Each app has its own version and its own tags, `<app>-v<version>`. Versions are
+calendar versions, `<year>.<month>.<n>`: the nth release of that app in that month,
+UTC (`krytis-prompter-v2026.12.1`, then `-v2026.12.2`, then `-v2027.1.1`).
+release-please keeps a release PR open per app, from the Conventional Commits
+that touch its tree; merging it tags the release. Krytis's element for an app
+tracks only that app's tags. `krytis-prompter`'s
+[`docs/skills/release.md`](krytis-prompter/docs/skills/release.md) explains the
+flow, which every app shares.
 
 `krytis-prompter` moved here from `kitten-lily/krytis-prompter` with its history,
 rewritten into its tree. Its tags `v0.1.0` and `v0.1.1` became
