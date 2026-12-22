@@ -77,7 +77,8 @@ shown; the check verifies the decrypted bytes and waits for idle exit. Visually
 confirm that the dialog is centered, above fullscreen content, keyboard-exclusive,
 masked, and themed correctly, then tick its checkbox to say so.
 
-On a host without the development files, such as krytis itself, run
+Use the native command on Krytis with the prompter development files.
+On older images or other hosts missing those files, run
 `mise run live-check --container`. It builds the check in an Ubuntu container
 with podman and shows the prompt on your Wayland session, themed from your
 noctalia and GTK settings ([`docs/skills/ui.md`](docs/skills/ui.md) § The live
