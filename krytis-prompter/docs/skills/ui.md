@@ -19,9 +19,15 @@ Headless tests cover the protocol, not the surface.
 
 ## The live check in a container
 
-krytis has no package manager, so a krytis host has no GTK 4, gtk4-layer-shell or
-gcr-4 development files, and `pkg-config` is missing; `mise run live-check` says
-so and stops. `mise run live-check --container` builds
+Use `mise run live-check` directly on Krytis images that ship the prompter
+development files (#2215 in Krytis). The native check uses the host libraries.
+Run `pkg-config --cflags --libs gtk4 gtk4-layer-shell-0 gcr-4` to diagnose
+missing dependencies. If that works but Cargo invokes a different resolver,
+check the PKG_CONFIG default in the Cargo user configuration. Run
+`PKG_CONFIG=pkg-config mise run lint ::: test` to use the binary on PATH.
+The native live check sets that default itself.
+
+On older images or hosts without these files, `mise run live-check --container` builds
 `containers/live-check.Containerfile` (CI's Ubuntu and packages, the Rust from
 `mise.toml`) and runs the check there, on the host's compositor. What it needs,
 each found the hard way on 2026-11-03:
