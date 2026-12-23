@@ -19,7 +19,7 @@ use crate::ui::{Answer, PromptKind, PromptRequest, PromptUi, Reply, password_str
 pub struct GtkUi {
     dialog: RefCell<Option<Rc<Dialog>>>,
     /// Added to the display once; its CSS is reloaded for each new session, so
-    /// a changed noctalia font or radius applies to the next prompt.
+    /// a changed noctalia setting applies to the next prompt.
     style: RefCell<Option<gtk::CssProvider>>,
 }
 
@@ -28,7 +28,8 @@ impl GtkUi {
         Self::default()
     }
 
-    fn restyle(&self) {
+    fn restyle(&self) -> Look {
+        let look = Look::load();
         let mut style = self.style.borrow_mut();
         let provider = style.get_or_insert_with(|| {
             let provider = gtk::CssProvider::new();
@@ -41,16 +42,14 @@ impl GtkUi {
             }
             provider
         });
-        provider.load_from_data(&Look::load().css());
+        provider.load_from_data(&look.css());
+        look
     }
 }
 
 impl PromptUi for GtkUi {
     fn prompt(&self, request: &PromptRequest, reply: Reply) {
-        if self.dialog.borrow().is_none() {
-            self.restyle();
-        }
-        let dialog = self.dialog.borrow_mut().get_or_insert_with(Dialog::build).clone();
+        let dialog = self.dialog.borrow_mut().get_or_insert_with(|| Dialog::build(&self.restyle())).clone();
         dialog.show(request, reply);
     }
 
@@ -81,10 +80,15 @@ struct Dialog {
 }
 
 impl Dialog {
-    fn build() -> Rc<Self> {
-        let window =
-            gtk::Window::builder().resizable(false).default_width(420).css_classes(["krytis-prompter"]).build();
+    fn build(look: &Look) -> Rc<Self> {
+        let window = gtk::Window::builder()
+            .resizable(false)
+            .default_width(look.px(420))
+            .css_classes(["krytis-prompter"])
+            .build();
         if gtk4_layer_shell::is_supported() {
+            // The width includes the card's margin, 32 on each side: a 396 card.
+            window.set_default_width(look.px(460));
             window.init_layer_shell();
             window.set_layer(Layer::Overlay);
             window.set_keyboard_mode(KeyboardMode::Exclusive);
@@ -94,15 +98,19 @@ impl Dialog {
             window.set_modal(true);
         }
 
-        let content =
-            gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).css_classes(["card"]).build();
-        let header = gtk::Box::builder().spacing(12).build();
+        let content = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(look.px(12))
+            .css_classes(["card"])
+            .build();
+        let header = gtk::Box::builder().spacing(look.px(12)).build();
         let icon = gtk::Image::builder()
             .icon_name("dialog-password-symbolic")
-            .pixel_size(32)
+            .pixel_size(look.px(32))
             .valign(gtk::Align::Start)
             .build();
-        let texts = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).hexpand(true).build();
+        let texts =
+            gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(look.px(4)).hexpand(true).build();
         let label =
             |class: &str| gtk::Label::builder().wrap(true).xalign(0.0).max_width_chars(48).css_classes([class]).build();
         let heading = label("heading");
@@ -117,7 +125,7 @@ impl Dialog {
         let confirm = gtk::PasswordEntry::builder().show_peek_icon(true).placeholder_text("Confirm password").build();
         let strength = gtk::LevelBar::builder().min_value(0.0).max_value(5.0).mode(gtk::LevelBarMode::Discrete).build();
         let choice = gtk::CheckButton::new();
-        let buttons = gtk::Box::builder().spacing(8).halign(gtk::Align::End).build();
+        let buttons = gtk::Box::builder().spacing(look.px(8)).halign(gtk::Align::End).build();
         let cancel = gtk::Button::new();
         let ok = gtk::Button::builder().css_classes(["suggested-action"]).build();
         buttons.append(&cancel);
