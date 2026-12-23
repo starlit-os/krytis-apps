@@ -34,3 +34,49 @@ Renovate updates the annotated version in checks and release workflows together.
 Use full action SHAs with version comments and least-privilege job permissions.
 The multi-task command must be quoted: `run: "mise run lint ::: test"`; unquoted
 `:::` followed by a space can be parsed as YAML syntax instead of a scalar.
+
+## Repository settings
+
+What the workflows of every app run under, read with `gh api` on 2026-12-23. They
+live in GitHub, not in a file, so a change to one belongs here too. The read
+commands take `repos/starlit-os/krytis-apps/` as their prefix.
+
+- **Ruleset "Default"**, on the default branch (`rules/branches/main`): no deletion
+  or force push; changes only through a PR, merged with a merge commit, with every
+  conversation resolved; `Checks` required, with the branch up to date; signed
+  commits; CodeQL results, blocking on errors and on security alerts high or higher.
+- **Ruleset "Release tags"** (`rulesets`): `*-v*` tags can't be created, moved or
+  deleted, except by the release App ([`release.md`](release.md) § The token).
+- **Actions policy** (`actions/permissions`, `actions/permissions/selected-actions`):
+  only actions owned by GitHub, plus `jdx/mise-action@*`, each pinned to a full
+  commit SHA. **A new third-party action fails until it is added** under Settings →
+  Actions → General.
+- **Tokens and forks** (`actions/permissions/workflow`,
+  `actions/permissions/fork-pr-contributor-approval`): `GITHUB_TOKEN` is read-only by
+  default, and workflows can't approve pull requests. Workflows from any external
+  contributor's fork wait for approval.
+- **CodeQL default setup** (`code-scanning/default-setup`), for Actions and Rust. The
+  API that configures it rejects `rust` as an explicit language; without `languages`
+  it takes the detected ones, Rust included.
+- **Alerts**: secret scanning with push protection, and Dependabot alerts
+  (`vulnerability-alerts`: 204 is on, 404 is off). Dependabot security updates are
+  off, because Renovate opens the update PRs ([`renovate.md`](renovate.md)
+  § Vulnerability alerts).
+- **Immutable releases** (`immutable-releases`): a published release's tag and assets
+  can't change. release-please attaches nothing, so nothing is added afterwards.
+
+**Secrets live only in environments that allow only `main`.** There are no
+repository-level Actions secrets: `gh secret list` prints nothing. A workflow pushed
+to any branch can read a repository secret, and a job's `if:` on the branch is no
+gate, since that branch can change it. Create and protect the environment by hand
+before a workflow names it, as was done for the release key
+([`release.md`](release.md) § The token).
+
+**A PR last pushed before the code-scanning rule can't merge.** It shows `BLOCKED`
+with `Checks` green, because CodeQL never analysed it, and closing and reopening it
+doesn't start an analysis. A new push or a new PR does (seen in
+[presence-bridge#29](https://github.com/kitten-lily/presence-bridge/pull/29)).
+
+**A branch behind `main` can't merge either**, because the status check is strict.
+Use **Update branch** on the PR, or merge `main` locally and push. The repository
+setting that always suggests it (`allow_update_branch`) is off.
