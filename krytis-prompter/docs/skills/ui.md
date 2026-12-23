@@ -70,8 +70,46 @@ libadwaita-style color names used by the application CSS, at user priority above
 the application provider. The application also defines a dark fallback palette,
 so it remains legible when noctalia's GTK template is disabled or absent.
 
-For geometry, read `[shell].font_family` and
-`[shell].corner_radius_scale` from sorted `$XDG_CONFIG_HOME/noctalia/*.toml`, then
-`$XDG_STATE_HOME/noctalia/settings.toml`; later values win. Clamp radius scale to
-0–2 and restrict font names to characters that cannot escape a CSS string.
-Missing, unreadable or invalid files use the fallback.
+Everything else comes from sorted `$XDG_CONFIG_HOME/noctalia/*.toml`, then
+`$XDG_STATE_HOME/noctalia/settings.toml`; later values win. Read the files, never
+`noctalia msg config-get`: a secret prompt must not depend on a helper process.
+They are read again for each new dialog, so there is no file watcher.
+
+| Key | Range | Default | Effect |
+| --- | --- | --- | --- |
+| `shell.font_family` | | GTK's font | font |
+| `shell.corner_radius_scale` | 0–2 | 1 | card and control radii |
+| `shell.card_borders`, `shell.input_borders`, `shell.button_borders` | | true | card, entry and button borders |
+| `shell.panel.border_width` | 0–20 | 1 | card border width |
+| `shell.popup_shadows` | | true | card shadow |
+| `shell.shadow.alpha` | 0–1 | 0.55 | card shadow strength |
+| `accessibility.high_contrast` | | false | full-strength borders and placeholders |
+| `accessibility.ui_scale` | 0.5–2.5 | 1 | text, spacing, icon, radii and dialog width |
+
+Ranges and defaults are noctalia's (`ranges.h` and `config_types.h` in its
+source, checked at v5.8.0). Missing, unreadable, mistyped
+or non-finite values keep the default. Restrict font names to characters that
+cannot escape a CSS string.
+
+- **High contrast needs no palette work here.** noctalia already stretches the
+  contrast of the palette its GTK template writes; only the fallback palette has
+  its own high-contrast version. A border switched off stays off.
+- **Scale widget properties too.** CSS can't reach box spacing, the icon's pixel
+  size or the window's default width; they go through `Look::px`.
+- **A small screen lowers the scale.** `Dialog::fit` measures the dialog with its
+  current texts and lowers the scale until it fits, so no field or button is cut
+  off. Don't scroll instead: it hides them. The compositor picks the screen only
+  when the surface appears, so the dialog opens at a scale for the smallest screen
+  and fits again on `enter-monitor` and `leave-monitor`. An oversized surface
+  enters the neighbouring screen too, so the last one entered isn't its own. Call
+  `fit` after any text that adds a line.
+- **A stylesheet change is measurable only a frame later.** Until the next layout,
+  `measure` still answers with the old CSS. The first version of `fit` measured at
+  once and left a 1920×480 screen cutting the card off.
+- **The surface clips the shadow** at the card's margin. Keep the margin larger
+  than the shadow's blur plus its offset, or it ends in a visible hard edge. The
+  window's default width includes that margin, so change them together.
+- `shell.panel.border_color` is not followed: it names a palette role, and the GTK
+  template exports no outline roles.
+- The normal-toplevel fallback has no card border or shadow; the compositor
+  decorates it.

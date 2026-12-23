@@ -14,7 +14,8 @@ session without depending on a desktop shell.
   implementation; plaintext secrets never cross D-Bus.
 - One active session with a FIFO waiting queue, caller-disconnect cleanup, and a
   60-second idle exit that pauses while a session exists.
-- noctalia-compatible GTK colors, font and corner radius, with a dark fallback.
+- noctalia-compatible GTK colors, font, corner radius, borders, shadow, high
+  contrast and UI scale, with a dark fallback.
 
 Protocol details and the reply-ordering invariant are in
 [`docs/skills/protocol.md`](docs/skills/protocol.md).
