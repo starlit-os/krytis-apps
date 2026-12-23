@@ -4,8 +4,9 @@
 
 Rust tools come from mise, but C libraries belong to the runner image. Checks on
 Ubuntu 26.04 install `libgtk-4-dev`, `libgtk4-layer-shell-dev`, `libgcr-4-dev`,
-`pkgconf`, and `dbus-daemon`. The first four satisfy `pkg-config` probes from the
-`-sys` crates; the last runs the private-bus tests. Keep crate feature floors at
+`pkgconf`, `dbus-daemon` and `libgtk-4-bin`. The first four satisfy `pkg-config`
+probes from the `-sys` crates; `dbus-daemon` runs the private-bus tests, and
+`libgtk-4-bin` has `gtk4-broadwayd` for the startup test. Keep crate feature floors at
 or below Ubuntu's GTK 4.22.2 unless the runner changes.
 
 The package names and versions were checked against Ubuntu resolute on

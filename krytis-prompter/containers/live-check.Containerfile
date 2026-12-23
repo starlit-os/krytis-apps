@@ -10,7 +10,7 @@ FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a4
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential ca-certificates fontconfig rustup \
-        libgtk-4-dev libgtk4-layer-shell-dev libgcr-4-dev pkgconf dbus-daemon \
+        libgtk-4-dev libgtk4-layer-shell-dev libgcr-4-dev libgtk-4-bin pkgconf dbus-daemon \
     && rm -rf /var/lib/apt/lists/*
 
 ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo
