@@ -74,8 +74,15 @@ before a workflow names it, as was done for the release key
 
 **A PR last pushed before the code-scanning rule can't merge.** It shows `BLOCKED`
 with `Checks` green, because CodeQL never analysed it, and closing and reopening it
-doesn't start an analysis. A new push or a new PR does (seen in
+doesn't start an analysis. A new push or a new PR from a branch of this repository
+does (seen in
 [presence-bridge#29](https://github.com/kitten-lily/presence-bridge/pull/29)).
+
+**A PR from a fork can't merge as it is.** CodeQL default setup
+[skips pull requests from forks](https://docs.github.com/en/code-security/concepts/code-scanning/setup-types),
+so the rule never gets its results, whatever the contributor pushes. After reviewing
+the commits, a maintainer pushes them unchanged to a branch here, which keeps their
+authorship and signatures, and opens a PR from it that links the original.
 
 **A branch behind `main` can't merge either**, because the status check is strict.
 Use **Update branch** on the PR, or merge `main` locally and push. The repository
