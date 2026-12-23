@@ -23,13 +23,13 @@ impl Drop for Kill {
 #[test]
 fn exits_with_an_error_without_layer_shell() {
     let bus = Bus::start();
-    let runtime = std::env::temp_dir().join(format!("krytis-prompter-broadway-{}", std::process::id()));
-    std::fs::create_dir_all(&runtime).unwrap();
+    // Its socket goes next to the bus's; the bus removes the directory.
+    let runtime = &bus.dir;
     let _server = Kill(
         Command::new("gtk4-broadwayd")
             .arg(format!("--unixsocket={}", runtime.join("http").display()))
             .arg(":5")
-            .env("XDG_RUNTIME_DIR", &runtime)
+            .env("XDG_RUNTIME_DIR", runtime)
             .stdout(Stdio::null())
             .spawn()
             .expect("gtk4-broadwayd must be on PATH"),
@@ -47,7 +47,7 @@ fn exits_with_an_error_without_layer_shell() {
     let mut daemon = Kill(
         Command::new(env!("CARGO_BIN_EXE_krytis-prompter"))
             .env("DBUS_SESSION_BUS_ADDRESS", &bus.address)
-            .env("XDG_RUNTIME_DIR", &runtime)
+            .env("XDG_RUNTIME_DIR", runtime)
             .env("GDK_BACKEND", "broadway")
             .env("BROADWAY_DISPLAY", ":5")
             .stderr(Stdio::piped())
@@ -61,7 +61,6 @@ fn exits_with_an_error_without_layer_shell() {
     let _ = daemon.0.kill();
     let mut stderr = String::new();
     daemon.0.stderr.take().unwrap().read_to_string(&mut stderr).unwrap();
-    let _ = std::fs::remove_dir_all(&runtime);
 
     let status = status.unwrap_or_else(|| panic!("the daemon kept running; stderr: {stderr}"));
     assert_eq!(status.code(), Some(1), "stderr: {stderr}");

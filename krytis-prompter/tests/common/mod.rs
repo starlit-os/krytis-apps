@@ -24,11 +24,11 @@ use krytis_prompter::{
 };
 use zeroize::Zeroizing;
 
-/// A private session bus, killed on drop.
+/// A private session bus, killed on drop along with its directory.
 pub struct Bus {
     pub address: String,
+    pub dir: PathBuf,
     child: Child,
-    dir: PathBuf,
 }
 
 impl Bus {
@@ -63,7 +63,7 @@ impl Bus {
             .expect("dbus-daemon must be on PATH");
         let mut address = String::new();
         BufReader::new(child.stdout.take().unwrap()).read_line(&mut address).unwrap();
-        Self { address: address.trim().to_owned(), child, dir }
+        Self { address: address.trim().to_owned(), dir, child }
     }
 }
 
