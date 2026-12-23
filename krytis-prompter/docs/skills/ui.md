@@ -96,6 +96,16 @@ cannot escape a CSS string.
   its own high-contrast version. A border switched off stays off.
 - **Scale widget properties too.** CSS can't reach box spacing, the icon's pixel
   size or the window's default width; they go through `Look::px`.
+- **A small screen lowers the scale.** `Dialog::fit` measures the dialog with its
+  current texts and lowers the scale until it fits, so no field or button is cut
+  off. Don't scroll instead: it hides them. The compositor picks the screen only
+  when the surface appears, so the dialog opens at a scale for the smallest screen
+  and fits again on `enter-monitor` and `leave-monitor`. An oversized surface
+  enters the neighbouring screen too, so the last one entered isn't its own. Call
+  `fit` after any text that adds a line.
+- **A stylesheet change is measurable only a frame later.** Until the next layout,
+  `measure` still answers with the old CSS. The first version of `fit` measured at
+  once and left a 1920×480 screen cutting the card off.
 - **The surface clips the shadow** at the card's margin. Keep the margin larger
   than the shadow's blur plus its offset, or it ends in a visible hard edge. The
   window's default width includes that margin, so change them together.
