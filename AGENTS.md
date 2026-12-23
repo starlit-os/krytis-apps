@@ -37,4 +37,5 @@ checks. They are not repeated here.
    directory.
 4. Add its tag pattern to the `Release tags` ruleset, unless the ruleset already
    covers `refs/tags/*-v*`.
-5. List it in [`README.md`](README.md).
+5. List it in [`README.md`](README.md), and its contributing guide in
+   [`CONTRIBUTING.md`](CONTRIBUTING.md).

@@ -22,7 +22,8 @@ own: a change to it reaches an app with that app's next release.
 
 Repository-wide pieces live at the root: `.github/` (CI, the release workflow
 and its tooling in `.github/release-please/`, Renovate config), the release-please
-config and manifest, this README, `AGENTS.md`, `SECURITY.md` and the license.
+config and manifest, this README, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md` and
+the license.
 
 ## Versions and releases
 
