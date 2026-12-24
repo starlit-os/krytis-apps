@@ -1,0 +1,14 @@
+[package]
+name = "krytis-theme"
+# Never released on its own: apps use it by path (../README.md § Layout).
+version = "0.0.0"
+edition = "2024"
+# Moves with the apps' pin (krytis-prompter/mise.toml).
+rust-version = "1.99"
+description = "Noctalia's look for Krytis's GTK 4 apps, as CSS"
+repository = "https://github.com/starlit-os/krytis-apps"
+license = "MIT"
+publish = false
+
+[dependencies]
+toml = "1"

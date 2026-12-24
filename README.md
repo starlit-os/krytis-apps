@@ -20,6 +20,13 @@ Code shared between apps goes in a crate of its own at the top level, used by
 path (`krytis-theme = { path = "../krytis-theme" }`). It is never released on its
 own: a change to it reaches an app with that app's next release.
 
+| Shared crate | What it is |
+|---|---|
+| [`krytis-theme`](krytis-theme/) | Noctalia's look for GTK 4 apps: reads its settings and builds the CSS |
+
+It has its own `Cargo.lock` for its own checks. Each app that uses it runs its lint
+and tests as part of `mise run lint ::: test`.
+
 Repository-wide pieces live at the root: `.github/` (CI, the release workflow
 and its tooling in `.github/release-please/`, Renovate config), the release-please
 config and manifest, this README, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md` and

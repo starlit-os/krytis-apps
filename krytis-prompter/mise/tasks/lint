@@ -13,6 +13,11 @@ fi
 
 cargo fmt --check
 cargo clippy --release --locked --all-targets -- -D warnings
+# The shared crate this app uses by path, with its own lockfile (the repository
+# root's README, Layout).
+theme=(--manifest-path ../krytis-theme/Cargo.toml)
+cargo fmt "${theme[@]}" --check
+cargo clippy "${theme[@]}" --release --locked --all-targets -- -D warnings
 
 # `usage lint` reads a file as a script only when it carries #USAGE lines;
 # otherwise it parses the whole file, shebang included, as a KDL spec and fails

@@ -41,10 +41,12 @@ args=(
     -e GTK_A11Y=none
     # Apart from the host's target/: a different toolchain path would make the
     # two builds invalidate each other.
-    -e CARGO_TARGET_DIR=/repo/target/live-check-container
+    -e CARGO_TARGET_DIR=/repo/krytis-prompter/target/live-check-container
     -v "$display:/tmp/runtime/wayland-0"
     -v krytis-prompter-cargo-registry:/opt/cargo/registry
-    -v "$PWD:/repo" -w /repo
+    # Beside each other, as in the repository: the app uses the crate by path.
+    -v "$PWD:/repo/krytis-prompter" -w /repo/krytis-prompter
+    -v "$(realpath ../krytis-theme):/repo/krytis-theme:ro"
 )
 [[ -e /dev/dri ]] && args+=(--device /dev/dri)
 

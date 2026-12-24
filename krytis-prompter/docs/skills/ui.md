@@ -67,6 +67,13 @@ checkbox, Cancel, Escape and window close each answer at most once.
 
 ## Theming
 
+The `krytis-theme` crate, at the repository root, holds what Krytis's apps share:
+reading noctalia's settings (`Look`), the fallback palettes, and the CSS for cards,
+popup shadows and controls. It builds strings and has no GTK dependency. This app's
+`src/theme.rs` adds only the dialog's own layout and its fitting to small screens. A
+change to the crate doesn't release the prompter, but the next release carries it, so
+give it the live check too.
+
 GTK automatically loads the user's GTK4 CSS. noctalia's GTK template defines the
 libadwaita-style color names used by the application CSS, at user priority above
 the application provider. The application also defines a dark fallback palette,
