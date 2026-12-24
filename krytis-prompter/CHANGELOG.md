@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 From the first release in krytis-apps on, versions are calendar versions,
 `<year>.<month>.<n>`: the nth release in that month (UTC).
 
+## [2026.12.2](https://github.com/starlit-os/krytis-apps/compare/krytis-prompter-v2026.12.1...krytis-prompter-v2026.12.2) (2026-12-24)
+
+
+### Added
+
+* **krytis-prompter:** exit with an error without layer shell ([#26](https://github.com/starlit-os/krytis-apps/issues/26)) ([d51d77b](https://github.com/starlit-os/krytis-apps/commit/d51d77bd7c761c4722b7dd2374db0045e936fb47)), refs [#25](https://github.com/starlit-os/krytis-apps/issues/25)
+* **krytis-prompter:** follow Noctalia's borders, shadow and accessibility settings ([#24](https://github.com/starlit-os/krytis-apps/issues/24)) ([cde11d8](https://github.com/starlit-os/krytis-apps/commit/cde11d831c4f7430c346525981ad67b3dba26807)), refs [#19](https://github.com/starlit-os/krytis-apps/issues/19)
+* **krytis-prompter:** shrink the prompt to fit a small screen ([#24](https://github.com/starlit-os/krytis-apps/issues/24)) ([3a76293](https://github.com/starlit-os/krytis-apps/commit/3a76293f0545b493d99fb5c0bd5802772b25399f))
+
+
+### Dependencies
+
+* update rust crate zbus to v6.8.0 ([#16](https://github.com/starlit-os/krytis-apps/issues/16)) ([9edcea3](https://github.com/starlit-os/krytis-apps/commit/9edcea35efaf0c772e5f906cf843150b2c646889))
+
 ## [2026.12.1](https://github.com/starlit-os/krytis-apps/compare/krytis-prompter-v0.1.1...krytis-prompter-v2026.12.1) (2026-12-21)
 
 
