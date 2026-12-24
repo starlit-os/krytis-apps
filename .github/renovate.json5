@@ -16,7 +16,7 @@
   // metadata can differ from CI. The custom manager below updates all four.
   "constraints": {
     // renovate: datasource=github-releases depName=jdx/mise
-    "mise": "2026.12.15",
+    "mise": "2026.12.16",
   },
   // Renovate only bumps direct deps. Transitive crates in Cargo.lock (glib,
   // the -sys crates and the rest) move only through lock file maintenance,
