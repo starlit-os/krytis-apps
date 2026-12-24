@@ -172,25 +172,36 @@ borrowed from `gh`.
 
 1. Merge the implementation only after Checks and `mise run live-check` pass.
 2. Confirm the release workflow updated the release PR and that Checks ran on it.
-3. Run `mise run live-check` on the release PR's head.
+3. Run `mise run live-check` on the release PR's head, and note that commit:
+   `tested=$(git rev-parse HEAD)`.
 4. Check that the title's version is the next calendar version: this month's
    `<year>.<month>.<n+1>`, or `.1` in a new month. If it carries last month,
    rerun the release workflow from the Actions tab to rebuild it, and live-check
    the new head.
-5. If the PR is behind `main`, check whether the app changed since the live check:
+5. Right before merging, check whether the app changed on `main` since then. The PR may
+   merge while behind `main`:
 
    ```sh
    git fetch origin
-   git diff --stat origin/release-please--branches--main--components--krytis-prompter...origin/main -- krytis-prompter
+   git diff --stat "$tested"...origin/main -- :/krytis-prompter
    ```
 
    Add the path of any shared crate the app uses. If this lists program code, build
    files or `Cargo.lock`, merge `main` into the release branch and repeat step 3 on the
-   new head. Otherwise merge the PR as it is. A `feat`, `fix` or `deps` change rebuilds
-   the release PR by itself, but a hidden type such as `refactor` doesn't, and GitHub
-   allows the merge either way.
-6. The maintainer approves and merges the release PR.
-7. Confirm the `krytis-prompter-v<version>` tag and GitHub Release point at that
-   merge, and that Krytis's track PR picks it up.
+   new head. A `feat`, `fix` or `deps` change rebuilds the release PR by itself, but a
+   hidden type such as `refactor` doesn't.
+6. The maintainer approves and merges the release PR, only at the tested commit:
+   `gh pr merge <number> --merge --match-head-commit "$tested"`. It refuses if the PR
+   was rebuilt; go back to step 3.
+7. Confirm the `krytis-prompter-v<version>` tag and GitHub Release point at that merge.
+8. Another PR can still land between steps 5 and 6, so compare the tag with the tested
+   commit before merging Krytis's track PR:
+
+   ```sh
+   git fetch origin --tags
+   git diff --stat "$tested" krytis-prompter-v<version> -- :/krytis-prompter
+   ```
+
+   If it lists program code, build files or `Cargo.lock`, live-check the tag first.
 
 The release is a human gate because this binary enters the keyring unlock path.
