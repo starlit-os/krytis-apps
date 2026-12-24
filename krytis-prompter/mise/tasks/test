@@ -7,3 +7,7 @@ set -euo pipefail
 # private bus and gtk4-broadwayd, so both must be on the base system PATH (they
 # are not mise tools); they need no display. docs/skills/ci.md § System libraries.
 cargo test --release --locked "$@"
+# A whole run covers the shared crate too; arguments select tests of this app.
+if [[ $# -eq 0 ]]; then
+    cargo test --manifest-path ../krytis-theme/Cargo.toml --release --locked
+fi

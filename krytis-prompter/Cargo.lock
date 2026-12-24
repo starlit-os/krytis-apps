@@ -531,9 +531,16 @@ dependencies = [
  "futures-util",
  "gtk4",
  "gtk4-layer-shell",
- "toml",
+ "krytis-theme",
  "zbus",
  "zeroize",
+]
+
+[[package]]
+name = "krytis-theme"
+version = "0.0.0"
+dependencies = [
+ "toml",
 ]
 
 [[package]]

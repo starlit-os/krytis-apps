@@ -24,7 +24,9 @@ checks. They are not repeated here.
 - Each tree has its own `Cargo.lock`, `mise.toml` and versions. Do not turn the
   trees into one Cargo workspace or share a lockfile between apps
   ([`README.md`](README.md) § Layout).
-- Code shared by apps goes in its own top-level crate, used by path.
+- Code shared by apps goes in its own top-level crate, used by path. Each app's
+  `lint` and `test` tasks run the crate's checks too, so a change to it is checked
+  with every app that uses it.
 
 ## Adding an app
 

@@ -15,7 +15,7 @@ futures-channel = "0.3"
 futures-util = "0.3"
 gtk = { version = "0.11", package = "gtk4" }
 gtk4-layer-shell = "0.9"
-toml = "1"
+krytis-theme = { path = "../krytis-theme" }
 zbus = "6"
 zeroize = "1"
 

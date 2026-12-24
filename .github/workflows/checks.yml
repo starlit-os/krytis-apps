@@ -24,7 +24,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     # The repo holds one tree per app (README.md § Layout). This job checks
-    # krytis-prompter's tree, and runs on every PR: `Checks` is a required
+    # krytis-prompter's tree, with the shared krytis-theme crate through its lint
+    # and test tasks. It runs on every PR: `Checks` is a required
     # check, so a path filter would leave PRs that don't touch the tree pending.
     defaults:
       run:

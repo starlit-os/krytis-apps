@@ -11,9 +11,10 @@ use std::{
 
 use gtk::{gdk, glib, prelude::*};
 use gtk4_layer_shell::{KeyboardMode, Layer, LayerShell};
+use krytis_theme::Look;
 use zeroize::Zeroizing;
 
-use crate::theme::Look;
+use crate::theme;
 use crate::ui::{Answer, PromptKind, PromptRequest, PromptUi, Reply, password_strength};
 
 #[derive(Default)]
@@ -166,7 +167,7 @@ impl Dialog {
         });
         // A guess from a typical prompt's size, so that it opens within the smallest
         // screen; `fit` then measures it on the screen it is really on.
-        dialog.apply_scale(dialog.look.fitted_scale(1.0, (460, 420), dialog.screen()));
+        dialog.apply_scale(theme::fitted_scale(&dialog.look, 1.0, (460, 420), dialog.screen()));
         dialog.connect();
         dialog
     }
@@ -238,7 +239,7 @@ impl Dialog {
     fn apply_scale(&self, scale: f64) {
         self.scale.set(scale);
         let look = Look { ui_scale: scale, ..self.look.clone() };
-        self.style.load_from_data(&look.css());
+        self.style.load_from_data(&theme::css(&look));
         // The width includes the card's margin, 32 on each side: a 396 card.
         self.window.set_default_size(look.px(460), -1);
         self.icon.set_pixel_size(look.px(32));
@@ -268,7 +269,7 @@ impl Dialog {
                 return glib::ControlFlow::Continue;
             }
             let current = dialog.scale.get();
-            let scale = dialog.look.fitted_scale(current, dialog.size(), dialog.screen());
+            let scale = theme::fitted_scale(&dialog.look, current, dialog.size(), dialog.screen());
             // Only the first pass may raise the scale (shorter texts, a larger
             // screen); the rest correct for text wrapping, which isn't linear.
             if scale < current || (tick == 2 && scale > current && dialog.raises.get() > 0) {
