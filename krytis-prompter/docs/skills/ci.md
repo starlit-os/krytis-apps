@@ -44,8 +44,8 @@ commands take `repos/starlit-os/krytis-apps/` as their prefix.
 
 - **Ruleset "Default"**, on the default branch (`rules/branches/main`): no deletion
   or force push; changes only through a PR, merged with a merge commit, with every
-  conversation resolved; `Checks` required, with the branch up to date; signed
-  commits; CodeQL results, blocking on errors and on security alerts high or higher.
+  conversation resolved; `Checks` required, but the branch may be behind `main`
+  (below); signed commits; CodeQL results, blocking on errors and on security alerts high or higher.
 - **Ruleset "Release tags"** (`rulesets`): `*-v*` tags can't be created, moved or
   deleted, except by the release App ([`release.md`](release.md) § The token).
 - **Actions policy** (`actions/permissions`, `actions/permissions/selected-actions`):
@@ -85,6 +85,9 @@ so the rule never gets its results, whatever the contributor pushes. After revie
 the commits, a maintainer pushes them unchanged to a branch here, which keeps their
 authorship and signatures, and opens a PR from it that links the original.
 
-**A branch behind `main` can't merge either**, because the status check is strict.
-Use **Update branch** on the PR, or merge `main` locally and push. The repository
-setting that always suggests it (`allow_update_branch`) is off.
+**A branch behind `main` can merge** if it has no conflicts. The status check was
+strict until 2026-12-24: every merge made Renovate rebase its open PRs and rerun
+Checks, and updating a release PR voided its live check. The cost is that two PRs
+that pass alone can break `main` together. Checks also runs on every push to `main`,
+so look there after merging. A release PR that is behind needs one more look first
+([`release.md`](release.md) § Cutting a release).

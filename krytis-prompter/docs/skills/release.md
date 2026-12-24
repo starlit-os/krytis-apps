@@ -177,8 +177,20 @@ borrowed from `gh`.
    `<year>.<month>.<n+1>`, or `.1` in a new month. If it carries last month,
    rerun the release workflow from the Actions tab to rebuild it, and live-check
    the new head.
-5. The maintainer approves and merges the release PR.
-6. Confirm the `krytis-prompter-v<version>` tag and GitHub Release point at that
+5. If the PR is behind `main`, check whether the app changed since the live check:
+
+   ```sh
+   git fetch origin
+   git diff --stat origin/release-please--branches--main--components--krytis-prompter...origin/main -- krytis-prompter
+   ```
+
+   Add the path of any shared crate the app uses. If this lists program code, build
+   files or `Cargo.lock`, merge `main` into the release branch and repeat step 3 on the
+   new head. Otherwise merge the PR as it is. A `feat`, `fix` or `deps` change rebuilds
+   the release PR by itself, but a hidden type such as `refactor` doesn't, and GitHub
+   allows the merge either way.
+6. The maintainer approves and merges the release PR.
+7. Confirm the `krytis-prompter-v<version>` tag and GitHub Release point at that
    merge, and that Krytis's track PR picks it up.
 
 The release is a human gate because this binary enters the keyring unlock path.
