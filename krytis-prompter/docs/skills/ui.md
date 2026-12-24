@@ -7,10 +7,12 @@ surface with exclusive keyboard mode and namespace `krytis-prompter`. With no
 anchors, the compositor centers its natural-size surface. This keeps the prompt
 above fullscreen windows and routes keyboard input to it.
 
-When layer shell is unavailable, use the same `gtk::Window` as a modal normal
-toplevel. `glib::set_prgname("krytis-prompter")` supplies the Wayland application
-identity used by compositor rules. Never fall back merely because theming is
-missing.
+Layer shell is a requirement. Without it the daemon exits with status 1 and an
+error naming `wlr-layer-shell`, before it claims the bus name, so the caller's
+activation fails at once. Don't add a normal-window fallback: it can open behind a
+fullscreen window or without the keyboard, and nothing on Krytis exercises it.
+`tests/startup.rs` checks the exit on `gtk4-broadwayd`, a display GTK can open that
+has no layer shell. Missing theming is never a reason to exit.
 
 `mise run live-check` is the visual proof: it launches the actual binary on a
 private bus and asks the operator to type a fixed phrase. Check placement,
@@ -111,5 +113,3 @@ cannot escape a CSS string.
   window's default width includes that margin, so change them together.
 - `shell.panel.border_color` is not followed: it names a palette role, and the GTK
   template exports no outline roles.
-- The normal-toplevel fallback has no card border or shadow; the compositor
-  decorates it.

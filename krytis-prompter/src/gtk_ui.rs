@@ -1,10 +1,8 @@
 //! The GTK4 prompt dialog.
 //!
-//! On a compositor with wlr-layer-shell (niri, umbriel) it is an overlay layer
-//! surface with exclusive keyboard focus, so it can't open behind a fullscreen
-//! window and every key goes to it. Elsewhere it falls back to a normal
-//! toplevel; its app-id is `krytis-prompter` for a window rule.
-//! docs/skills/ui.md § Layer shell.
+//! It is an overlay layer surface with exclusive keyboard focus, so it can't open
+//! behind a fullscreen window and every key goes to it. `main` exits before this
+//! on a display without wlr-layer-shell. docs/skills/ui.md § Layer shell.
 
 use std::{
     cell::{Cell, RefCell},
@@ -101,15 +99,10 @@ struct Dialog {
 impl Dialog {
     fn build(look: Look, style: gtk::CssProvider) -> Rc<Self> {
         let window = gtk::Window::builder().resizable(false).css_classes(["krytis-prompter"]).build();
-        if gtk4_layer_shell::is_supported() {
-            window.init_layer_shell();
-            window.set_layer(Layer::Overlay);
-            window.set_keyboard_mode(KeyboardMode::Exclusive);
-            window.set_namespace(Some("krytis-prompter"));
-        } else {
-            window.add_css_class("toplevel");
-            window.set_modal(true);
-        }
+        window.init_layer_shell();
+        window.set_layer(Layer::Overlay);
+        window.set_keyboard_mode(KeyboardMode::Exclusive);
+        window.set_namespace(Some("krytis-prompter"));
 
         let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["card"]).build();
         let header = gtk::Box::builder().build();
@@ -246,10 +239,8 @@ impl Dialog {
         self.scale.set(scale);
         let look = Look { ui_scale: scale, ..self.look.clone() };
         self.style.load_from_data(&look.css());
-        // On a layer surface the width includes the card's margin, 32 on each
-        // side: a 396 card.
-        let width = if self.window.is_layer_window() { 460 } else { 420 };
-        self.window.set_default_size(look.px(width), -1);
+        // The width includes the card's margin, 32 on each side: a 396 card.
+        self.window.set_default_size(look.px(460), -1);
         self.icon.set_pixel_size(look.px(32));
         self.content.set_spacing(look.px(12));
         self.header.set_spacing(look.px(12));

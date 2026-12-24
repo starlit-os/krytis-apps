@@ -8,8 +8,9 @@ session without depending on a desktop shell.
 ## Design
 
 - Rust with zbus 6 for the GCR prompter protocol.
-- GTK4 plus gtk4-layer-shell: overlay layer, exclusive keyboard focus, normal
-  toplevel fallback.
+- GTK4 plus gtk4-layer-shell: overlay layer, exclusive keyboard focus. The
+  compositor must support wlr-layer-shell; without it the daemon exits with an
+  error.
 - libgcr-4 `GcrSecretExchange` for `sx-aes-1`. This repository contains no crypto
   implementation; plaintext secrets never cross D-Bus.
 - One active session with a FIFO waiting queue, caller-disconnect cleanup, and a
@@ -48,7 +49,7 @@ usage: krytis-prompter [--idle-timeout SECONDS]
 ## Development
 
 Install the GTK 4, gtk4-layer-shell and gcr-4 development files plus
-`pkg-config` and `dbus-daemon`, then install the pinned tools:
+`pkg-config`, `dbus-daemon` and `gtk4-broadwayd`, then install the pinned tools:
 
 ```sh
 mise trust
@@ -65,7 +66,9 @@ dependency graph.
 `mise run test` runs unit tests and a headless integration test with a private
 `dbus-daemon`, the real libgcr `GcrSystemPrompt` client, and the real
 `GcrSecretExchange` round trip. It covers warning re-prompts, new passwords,
-confirm, choices, Cancel, queueing, caller disconnect and idle exit.
+confirm, choices, Cancel, queueing, caller disconnect and idle exit. A startup
+test runs the daemon on GTK's Broadway server, which has no layer shell, and
+expects it to exit with an error.
 
 For an implementation or UI change, also run:
 

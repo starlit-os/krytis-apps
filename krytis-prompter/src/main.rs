@@ -33,6 +33,12 @@ fn main() -> ExitCode {
         eprintln!("krytis-prompter: cannot start GTK: {e}");
         return ExitCode::FAILURE;
     }
+    // Before claiming the name, so the caller's activation fails at once instead
+    // of waiting on a prompt. docs/skills/ui.md § Layer shell.
+    if !gtk4_layer_shell::is_supported() {
+        eprintln!("krytis-prompter: this display has no wlr-layer-shell (zwlr_layer_shell_v1), which the prompt needs");
+        return ExitCode::FAILURE;
+    }
 
     let main_loop = glib::MainLoop::new(None, false);
     let code = Rc::new(std::cell::Cell::new(ExitCode::SUCCESS));

@@ -161,14 +161,12 @@ impl Look {
         format!(
             "{palette}
 window.krytis-prompter {{ background: transparent; font-size: {scale}em; {font} }}
-window.krytis-prompter.toplevel {{ background: @window_bg_color; }}
 .krytis-prompter .card {{
   background: @window_bg_color; color: @window_fg_color;
   border-radius: {card}px; border: {border_width}px solid; {card_border}
   padding: {s20}px; margin: {s32}px;
   box-shadow: {shadow};
 }}
-.krytis-prompter.toplevel .card {{ margin: 0; box-shadow: none; border: none; }}
 .krytis-prompter .heading {{ font-size: {s16}px; font-weight: bold; }}
 .krytis-prompter .body {{ font-size: {s14}px; }}
 .krytis-prompter .warning {{ color: @error_bg_color; font-size: {s14}px; }}
