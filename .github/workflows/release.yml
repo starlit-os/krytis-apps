@@ -76,7 +76,7 @@ jobs:
           # The mise that last wrote mise.lock (krytis-prompter/docs/skills/ci.md
           # § Pinning mise).
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.12.16
+          version: 2026.12.17
           working_directory: .github/release-please
 
       - name: Install release-please
