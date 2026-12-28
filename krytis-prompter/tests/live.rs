@@ -14,6 +14,8 @@ fn gtk_prompt_round_trip() {
     let mut daemon = Command::new(env!("CARGO_BIN_EXE_krytis-prompter"))
         .args(["--idle-timeout", "1"])
         .env("DBUS_SESSION_BUS_ADDRESS", &bus.address)
+        // The private bus has no accessibility service, and GTK warns about that.
+        .env("GTK_A11Y", "none")
         .spawn()
         .expect("start krytis-prompter");
 
