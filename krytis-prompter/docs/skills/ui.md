@@ -16,8 +16,8 @@ has no layer shell. Missing theming is never a reason to exit.
 
 `mise run live-check` is the visual proof: it launches the actual binary on a
 private bus and asks the operator to type a fixed phrase. Check placement,
-exclusive keyboard focus, password masking, Cancel/Escape, colors and idle exit.
-Headless tests cover the protocol, not the surface.
+exclusive keyboard focus, password masking, Cancel/Escape, colors, labels without
+underscores and idle exit. Headless tests cover the protocol, not the surface.
 
 ## The live check in a container
 
@@ -64,6 +64,12 @@ it again. `StopPrompting` or caller disappearance destroys it.
 `password-new` shows a confirmation entry and strength meter. A mismatch stays in
 the dialog and never invokes the protocol callback. Password, confirm, choice
 checkbox, Cancel, Escape and window close each answer at most once.
+
+The choice, continue and cancel labels use GTK's access-key syntax: `_OK` means Alt+O,
+and `__` is a literal underscore. pinentry-gnome3 sends all three that way, so any
+widget showing one needs `use_underline`, which is off by default in GTK 4. The title,
+message, description and warning are plain text and must stay so: they can hold a key's
+user ID or a file name.
 
 ## Theming
 
