@@ -14,6 +14,8 @@ fn gtk_prompt_round_trip() {
     let mut daemon = Command::new(env!("CARGO_BIN_EXE_krytis-prompter"))
         .args(["--idle-timeout", "1"])
         .env("DBUS_SESSION_BUS_ADDRESS", &bus.address)
+        // The private bus has no accessibility service, and GTK warns about that.
+        .env("GTK_A11Y", "none")
         .spawn()
         .expect("start krytis-prompter");
 
@@ -30,7 +32,10 @@ fn gtk_prompt_round_trip() {
     prompt.title("krytis-prompter live check");
     prompt.message("Type “krytis live check” in both fields, then check the box");
     prompt.password_new(true);
-    prompt.choice_label("The dialog is visible, centered, and themed");
+    // Access keys, as pinentry-gnome3 sends them: no label may show an underscore.
+    prompt.choice_label("_The dialog is visible, centered and themed, and no label shows an underscore");
+    prompt.continue_label("_OK");
+    prompt.cancel_label("_Cancel");
     let secret = prompt.password().expect("password call").expect("the live prompt was cancelled");
     assert_eq!(secret, b"krytis live check");
     assert!(prompt.password_strength() > 0, "new-password strength was not returned");

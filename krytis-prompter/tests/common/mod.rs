@@ -251,6 +251,8 @@ unsafe extern "C" {
     fn gcr_prompt_set_message(prompt: *mut c_void, value: *const c_char);
     fn gcr_prompt_set_warning(prompt: *mut c_void, value: *const c_char);
     fn gcr_prompt_set_choice_label(prompt: *mut c_void, value: *const c_char);
+    fn gcr_prompt_set_continue_label(prompt: *mut c_void, value: *const c_char);
+    fn gcr_prompt_set_cancel_label(prompt: *mut c_void, value: *const c_char);
     fn gcr_prompt_set_password_new(prompt: *mut c_void, value: c_int);
     fn gcr_prompt_get_choice_chosen(prompt: *mut c_void) -> c_int;
     fn gcr_prompt_get_password_strength(prompt: *mut c_void) -> c_int;
@@ -296,6 +298,12 @@ impl GcrPrompt {
     }
     pub fn choice_label(&self, v: &str) {
         self.set(gcr_prompt_set_choice_label, v);
+    }
+    pub fn continue_label(&self, v: &str) {
+        self.set(gcr_prompt_set_continue_label, v);
+    }
+    pub fn cancel_label(&self, v: &str) {
+        self.set(gcr_prompt_set_cancel_label, v);
     }
     pub fn password_new(&self, v: bool) {
         // SAFETY: plain setter.

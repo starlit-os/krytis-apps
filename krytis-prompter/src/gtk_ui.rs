@@ -122,10 +122,11 @@ impl Dialog {
         let password = gtk::PasswordEntry::builder().show_peek_icon(true).build();
         let confirm = gtk::PasswordEntry::builder().show_peek_icon(true).placeholder_text("Confirm password").build();
         let strength = gtk::LevelBar::builder().min_value(0.0).max_value(5.0).mode(gtk::LevelBarMode::Discrete).build();
-        let choice = gtk::CheckButton::new();
+        // Callers mark access keys in these labels ("_OK"). docs/skills/ui.md § Prompt behavior.
+        let choice = gtk::CheckButton::builder().use_underline(true).build();
         let buttons = gtk::Box::builder().halign(gtk::Align::End).build();
-        let cancel = gtk::Button::new();
-        let ok = gtk::Button::builder().css_classes(["suggested-action"]).build();
+        let cancel = gtk::Button::builder().use_underline(true).build();
+        let ok = gtk::Button::builder().use_underline(true).css_classes(["suggested-action"]).build();
         buttons.append(&cancel);
         buttons.append(&ok);
 
