@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 From the first release in krytis-apps on, versions are calendar versions,
 `<year>.<month>.<n>`: the nth release in that month (UTC).
 
+## [2026.12.3](https://github.com/starlit-os/krytis-apps/compare/krytis-prompter-v2026.12.2...krytis-prompter-v2026.12.3) (2026-12-28)
+
+
+### Fixed
+
+* **krytis-prompter:** hide access-key underscores in labels ([#37](https://github.com/starlit-os/krytis-apps/issues/37)) ([878a6b0](https://github.com/starlit-os/krytis-apps/commit/878a6b05425112262d667be359c90c39f1abafae))
+
+
+### Dependencies
+
+* update rust crate zbus to v6.9.0 ([#34](https://github.com/starlit-os/krytis-apps/issues/34)) ([884bf96](https://github.com/starlit-os/krytis-apps/commit/884bf963e92b6719035d853cab774f803bb654cd))
+
 ## [2026.12.2](https://github.com/starlit-os/krytis-apps/compare/krytis-prompter-v2026.12.1...krytis-prompter-v2026.12.2) (2026-12-24)
 
 
