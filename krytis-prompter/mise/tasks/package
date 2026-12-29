@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#MISE description="Pack what `install` installs into target/package/krytis-prompter-<version>-linux-x86_64.tar.gz"
+
+set -euo pipefail
+
+if [[ $# -gt 0 ]]; then
+    echo "package takes no arguments (got: $*)" >&2
+    exit 2
+fi
+
+version="$(cargo pkgid --locked)"
+version="${version##*[#@]}"
+out="${CARGO_TARGET_DIR:-target}/package"
+mkdir -p "$out"
+rm -f "$out"/*.tar.gz
+root="$(mktemp -d)"
+trap 'rm -r "$root"' EXIT
+
+DESTDIR="$root" mise run install
+install -Dm644 LICENSE "$root/usr/share/licenses/krytis-prompter/LICENSE"
+
+# Unpacks over /: usr/… only, owned by root whoever packed it.
+tar --sort=name --owner=0 --group=0 --numeric-owner -C "$root" \
+    -czf "$out/krytis-prompter-$version-linux-$(uname -m).tar.gz" usr
+ls -l "$out"

@@ -1,7 +1,8 @@
 # krytis-apps
 
 Desktop apps written for [Krytis](https://github.com/starlit-os/krytis). Each app is
-built from source into the Krytis image from its own release tags.
+built from source into the Krytis image from its own release tags. Each release also
+has a tarball of the built app, which krytis-cachy installs.
 
 | App | What it is |
 |---|---|

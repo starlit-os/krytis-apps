@@ -1,0 +1,59 @@
+name: Package
+
+# Builds one app's release tarball with its `package` task and keeps it as the
+# workflow artifact `<app>`. Checks calls it on every PR, so that a release
+# never runs a build nobody has tried; Publish calls it on a release tag.
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: The app's tree, such as krytis-prompter
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install system build dependencies
+        # As in checks.yml, without what only the tests need
+        # (krytis-prompter/docs/skills/ci.md § System libraries).
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-4-dev libgtk4-layer-shell-dev libgcr-4-dev pkgconf
+
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          # renovate: datasource=github-releases depName=jdx/mise
+          version: 2026.12.21
+          working_directory: ${{ inputs.app }}
+          # What a release ships is built from its source and pinned tools, with
+          # nothing kept from another run.
+          cache: false
+
+      - name: Rust is the pinned toolchain
+        run: mise run toolchain-check
+
+      - name: Package
+        run: mise run package
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.app }}
+          path: ${{ inputs.app }}/target/package/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7

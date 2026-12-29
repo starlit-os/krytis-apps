@@ -64,7 +64,8 @@ commands take `repos/starlit-os/krytis-apps/` as their prefix.
   off, because Renovate opens the update PRs ([`renovate.md`](renovate.md)
   § Vulnerability alerts).
 - **Immutable releases** (`immutable-releases`): a published release's tag and assets
-  can't change. release-please attaches nothing, so nothing is added afterwards.
+  can't change. `publish.yml` attaches the tarball while the release is a draft
+  ([`release.md`](release.md) § The tarball).
 
 **Secrets live only in environments that allow only `main`.** There are no
 repository-level Actions secrets: `gh secret list` prints nothing. A workflow pushed
