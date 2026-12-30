@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 From the first release in krytis-apps on, versions are calendar versions,
 `<year>.<month>.<n>`: the nth release in that month (UTC).
 
+## [2026.12.4](https://github.com/starlit-os/krytis-apps/compare/krytis-prompter-v2026.12.3...krytis-prompter-v2026.12.4) (2026-12-30)
+
+
+### Dependencies
+
+* update rust crate zbus to v6.10.0 [security] ([#43](https://github.com/starlit-os/krytis-apps/issues/43)) ([7b58406](https://github.com/starlit-os/krytis-apps/commit/7b584062427bff99e8eaee059e13566dd99fb89e))
+
 ## [2026.12.3](https://github.com/starlit-os/krytis-apps/compare/krytis-prompter-v2026.12.2...krytis-prompter-v2026.12.3) (2026-12-28)
 
 
