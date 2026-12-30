@@ -2,9 +2,9 @@ name: Release
 
 # release-please keeps one release PR open per app, carrying the next calendar
 # version (<year>.<month>.<n>, UTC) and its changelog. Merging it tags
-# <app>-v<version> and publishes a GitHub Release with that version's
-# changelog. There is nothing to attach: Krytis tracks the tags and builds each
-# app from source. The versioning strategy and the runner are in
+# <app>-v<version> and drafts a GitHub Release with that version's changelog.
+# The tag then starts publish.yml, which attaches the built app and publishes the
+# draft. The versioning strategy and the runner are in
 # .github/release-please/; krytis-prompter/docs/skills/release.md explains the
 # flow.
 

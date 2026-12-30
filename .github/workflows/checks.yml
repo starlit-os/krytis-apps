@@ -106,3 +106,10 @@ jobs:
             echo "::error::A commit in this PR has a Release-As: line. Reword it; versions are calendar-only."
             exit 1
           fi
+
+  # Not a required check, but Renovate waits for it before it merges.
+  package:
+    name: Package krytis-prompter
+    uses: ./.github/workflows/package.yml
+    with:
+      app: krytis-prompter

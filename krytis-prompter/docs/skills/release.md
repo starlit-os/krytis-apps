@@ -1,13 +1,14 @@
 # Releases
 
 release-please keeps a release PR open from the Conventional Commits that touch
-this tree. Merging it creates `krytis-prompter-v<version>` and a GitHub Release;
-the crate is not published and there are no binary assets. Krytis tracks the tag
-and builds from source.
+this tree. Merging it creates `krytis-prompter-v<version>` and a GitHub Release
+with a tarball of the built app (§ The tarball); the crate is not published. Krytis
+tracks the tag and builds from source, krytis-cachy installs the tarball.
 
 The release tooling serves every app in krytis-apps and lives at the repository
 root: `release-please-config.json`, `.release-please-manifest.json`,
-`.github/workflows/release.yml` and `.github/release-please/` (the versioning
+`.github/workflows/release.yml`, `publish.yml` and `package.yml` beside it, and
+`.github/release-please/` (the versioning
 strategy, its runner and tests, and their own `mise.toml`). This page documents it
 for all of them.
 
@@ -82,6 +83,38 @@ type (`fix(deps)` for a `deps:` PR). The `dedupe-commits` plugin
 own commits are listed, adds ` (#N)` to those so each entry links its PR, and then
 keeps one entry per type, scope and message. Without it the first release PR
 listed one update three times.
+
+## The tarball
+
+`mise run package` packs what `mise run install` installs, plus the licence, as
+`krytis-prompter-<version>-linux-x86_64.tar.gz`. It unpacks over `/`. Checks builds
+it on every PR, and that artifact is what to try before a release.
+
+It is built on Ubuntu 26.04 and links to the system's GTK 4, gtk4-layer-shell,
+gcr-4 and glibc, so it needs those at the same version or newer.
+
+Releases here are immutable, so the tarball has to be on the release before it is
+published:
+
+1. release-please tags the merge and creates the release as a draft (`draft` in
+   `release-please-config.json`). A draft alone has no tag, hence
+   `force-tag-creation`.
+2. The tag starts `.github/workflows/publish.yml`. It runs at the tag, not on
+   `main`, so the build record names the commit that was built. One job builds,
+   with a token that can only read.
+3. Another job signs the build record, attaches the tarball and publishes.
+
+If step 2 or 3 fails, the tag exists and the release stays a draft: rerun the failed
+jobs of that run. Krytis tracks tags, so it can pick the version up before the
+tarball is out.
+
+To check a downloaded tarball:
+
+```sh
+gh attestation verify <file> --repo starlit-os/krytis-apps \
+    --signer-workflow starlit-os/krytis-apps/.github/workflows/publish.yml \
+    --source-ref refs/tags/krytis-prompter-v<version>
+```
 
 ## The token
 
@@ -193,7 +226,8 @@ borrowed from `gh`.
 6. The maintainer approves and merges the release PR, only at the tested commit:
    `gh pr merge <number> --merge --match-head-commit "$tested"`. It refuses if the PR
    was rebuilt; go back to step 3.
-7. Confirm the `krytis-prompter-v<version>` tag and GitHub Release point at that merge.
+7. Confirm the `krytis-prompter-v<version>` tag points at that merge, and that the
+   GitHub Release is published with its tarball (§ The tarball).
 8. Another PR can still land between steps 5 and 6, so compare the tag with the tested
    commit before merging Krytis's track PR:
 

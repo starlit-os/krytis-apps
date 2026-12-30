@@ -36,7 +36,9 @@ checks. They are not repeated here.
    `krytis-prompter`'s with the new path and component, and its current version
    to `.release-please-manifest.json`. The release workflow needs no change.
 3. Add a job for it to `.github/workflows/checks.yml`, with the tree as working
-   directory.
+   directory, and one that calls `package.yml`. It needs a `package` task that
+   writes `target/package/<app>-<version>-linux-x86_64.tar.gz`; add its C libraries
+   to `package.yml`.
 4. Add its tag pattern to the `Release tags` ruleset, unless the ruleset already
    covers `refs/tags/*-v*`.
 5. List it in [`README.md`](README.md), and its contributing guide in
