@@ -39,7 +39,7 @@ jobs:
       - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.12.22
+          version: 2026.12.23
           working_directory: ${{ inputs.app }}
           # What a release ships is built from its source and pinned tools, with
           # nothing kept from another run.
