@@ -1,0 +1,7 @@
+[tools]
+# Rune needs 1.99.1.
+rust = { version = "1.99.1", components = "clippy,rustfmt" }
+
+[tasks.dry-run]
+description = "Step through the installer. Nothing is changed"
+run = "cargo run --release --locked -- --dry-run"

@@ -1,0 +1,19 @@
+# The prototype promises that it can't change anything on the computer it runs on. When a real
+# backend comes, it goes in a program of its own.
+disallowed-types = [
+    "std::fs::File",
+    "std::fs::OpenOptions",
+    "std::net::TcpStream",
+    "std::os::unix::net::UnixStream",
+    "std::process::Command",
+]
+disallowed-methods = [
+    "std::fs::copy",
+    "std::fs::create_dir",
+    "std::fs::create_dir_all",
+    "std::fs::remove_dir",
+    "std::fs::remove_dir_all",
+    "std::fs::remove_file",
+    "std::fs::rename",
+    "std::fs::write",
+]
