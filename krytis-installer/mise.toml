@@ -5,3 +5,11 @@ rust = { version = "1.99.1", components = "clippy,rustfmt" }
 [tasks.dry-run]
 description = "Step through the installer. Nothing is changed"
 run = "cargo run --release --locked -- --dry-run"
+
+[tasks.lint]
+description = "Check formatting and run clippy"
+run = ["cargo fmt --check", "cargo clippy --locked --all-targets -- -D warnings"]
+
+[tasks.test]
+description = "Run the tests. They need no screen"
+run = "cargo test --locked"

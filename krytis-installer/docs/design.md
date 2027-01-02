@@ -124,8 +124,9 @@ would show the wrong thing.
 ### Where it lives
 
 A tree of its own in krytis-apps, `krytis-installer/`, with its own lock file as its rules ask.
-krytis-cachy can later take a released file, as it does for krytis-prompter. Until the owner
-decides to keep it, it stays on a local branch: no release setup, no CI job.
+CI lints and tests it. It isn't in `release-please-config.json`, so it has no releases: a program
+that can't install anything isn't worth one. Later, krytis-cachy can take a released file, as it
+does for krytis-prompter.
 
 ## Checks
 
@@ -180,5 +181,10 @@ now.
 - The keyboard layout changes in the compositor as soon as it is chosen.
 - Sleep is blocked. Closing the lid on battery would otherwise suspend halfway.
 - NetworkManager is used over D-Bus, not with the password on a command line.
+
+**A security key to unlock the disk** can't be added by the installer. The encrypted partition
+doesn't exist yet: the first start from the disk makes it, in the initramfs, together with its TPM
+and recovery keys. The place for it is the first sign-in, next to showing the recovery key (KC-31).
+The installer could ask whether you want one, and hand that over like the other answers.
 
 **Gaps:** the image has no screen reader, and the VM tests can't use a window yet.

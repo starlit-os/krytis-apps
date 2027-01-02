@@ -1,0 +1,53 @@
+name: Installer
+
+# Checks krytis-installer's tree. Apart from checks.yml because it isn't a
+# required check, so it can skip the PRs that don't touch the tree. Renovate
+# waits for it before it merges an update to the tree.
+
+on:
+  pull_request:
+    paths: [krytis-installer/**, .github/workflows/installer.yml]
+  push:
+    branches: [main]
+    paths: [krytis-installer/**, .github/workflows/installer.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    name: Lint and test krytis-installer
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: krytis-installer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install system libraries and a font
+        # Rune loads them while it runs. The tests measure text, so they need a
+        # font from the list in src/ui/theme.rs.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libfontconfig1 libxkbcommon0 fonts-noto-core
+
+      - uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
+        with:
+          # renovate: datasource=github-releases depName=jdx/mise
+          version: 2026.12.23
+          working_directory: krytis-installer
+
+      - name: Lint
+        run: mise run lint
+
+      - name: Test
+        run: mise run test
