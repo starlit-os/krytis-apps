@@ -136,6 +136,14 @@ impl Demo {
         self.coming.push((due, event));
     }
 
+    fn due(&mut self, now: f64) -> Vec<Event> {
+        let (mut due, later): (Vec<_>, Vec<_>) =
+            self.coming.drain(..).partition(|(at, _)| *at <= now);
+        self.coming = later;
+        due.sort_by(|a, b| a.0.total_cmp(&b.0));
+        due.into_iter().map(|(_, event)| event).collect()
+    }
+
     fn networks(&self) -> Vec<Network> {
         let network = |ssid: &str, secured, signal| Network {
             ssid: ssid.into(),
@@ -349,6 +357,8 @@ impl Backend for Demo {
         for request in std::mem::take(&mut self.requests) {
             self.handle(now, request);
         }
+        // What is due already happened before the disk went away.
+        let mut events = self.due(now);
         if let Some(mut disk) = self.unplug.take() {
             self.at(now, Event::DiskGone(disk.id));
             if let Some(erased) = self.stop_attempt(now, disk.id)
@@ -359,12 +369,9 @@ impl Backend for Demo {
             let id = DiskId(self.next_disk);
             self.next_disk += 1;
             self.at(now + 4.0, Event::Disk(Disk { id, ..disk }));
+            events.extend(self.due(now));
         }
-        let (mut due, later): (Vec<_>, Vec<_>) =
-            self.coming.drain(..).partition(|(at, _)| *at <= now);
-        self.coming = later;
-        due.sort_by(|a, b| a.0.total_cmp(&b.0));
-        due.into_iter().map(|(_, event)| event).collect()
+        events
     }
 
     fn next_due(&self) -> Option<f64> {
@@ -434,6 +441,15 @@ mod tests {
             });
             assert_eq!(returned.unwrap().contents == disk.contents, !erased);
         }
+    }
+
+    #[test]
+    fn a_disk_that_goes_away_afterwards_changes_nothing() {
+        let (mut demo, disk) = installing(Scenario::Laptop);
+        demo.unplug(disk);
+        let events = demo.poll(23.0);
+        assert!(events.iter().any(|e| matches!(e, Event::Installed(_))));
+        assert!(!events.iter().any(|e| matches!(e, Event::Failed(_))));
     }
 
     #[test]
