@@ -8,7 +8,7 @@ use super::widgets::{
     lock, new_layout, note, scrolling, size, tick,
 };
 use super::{App, theme as t};
-use crate::backend::{DiskId, Link, Plan, Power, Step, Warning};
+use crate::backend::{DiskId, Link, Network, Plan, Power, Step, Warning};
 use crate::flow::{Flow, LAYOUTS, LOCALES, PASSWORD_LENGTH, Page, zones};
 
 pub fn heading(flow: &Flow) -> String {
@@ -308,18 +308,25 @@ fn pick_network(s: &App, k: &Kit, page: El) -> El {
     let Some(picked) = picked else {
         return page.child(row().child(again));
     };
-    let connect = |on: bool| {
-        if on {
-            button(k, "connect", "Connect", Look::Main, |s, _| {
-                s.connect();
-            })
-        } else {
-            button_off(k, "connect", "Connect", Look::Main)
-        }
-    };
-    if !picked.secured {
-        return page.child(row().gap(10.0).child(connect(true)).child(again));
+    if picked.secured {
+        page.child(password(s, k, picked, again))
+    } else {
+        page.child(row().gap(10.0).child(connect_button(k, true)).child(again))
     }
+}
+
+fn connect_button(k: &Kit, on: bool) -> El {
+    if on {
+        button(k, "connect", "Connect", Look::Main, |s, _| {
+            s.connect();
+        })
+    } else {
+        button_off(k, "connect", "Connect", Look::Main)
+    }
+}
+
+/// The password for a picked network, with the buttons beside it.
+fn password(s: &App, k: &Kit, network: &Network, again: El) -> El {
     let length = s.password.len();
     let error = if s.flow.wrong_password {
         Some("The network didn't accept this password.")
@@ -347,28 +354,26 @@ fn pick_network(s: &App, k: &Kit, page: El) -> El {
         .child(
             secret_input(&s.password, t::BODY)
                 .key("password")
-                .label(format!("Password for {}", picked.ssid))
+                .label(format!("Password for {}", network.ssid))
                 .grow(1.0)
                 .color(t::text())
                 .on_secret_edit(|s: &mut App| &mut s.password)
                 .on_input_change(|s: &mut App, _: &mut Tx| s.flow.wrong_password = false)
                 .on_submit(|s: &mut App, _: &mut Tx| s.connect()),
         );
-    page.child(
-        Field::new()
-            .label(format!("Password for {}", picked.ssid))
-            .control(
-                row()
-                    .gap(10.0)
-                    .center_y()
-                    .child(field)
-                    .child(connect(PASSWORD_LENGTH.contains(&length)))
-                    .child(again),
-            )
-            .suffix("At least 8 characters.")
-            .error_opt(error)
-            .build(k),
-    )
+    Field::new()
+        .label(format!("Password for {}", network.ssid))
+        .control(
+            row()
+                .gap(10.0)
+                .center_y()
+                .child(field)
+                .child(connect_button(k, PASSWORD_LENGTH.contains(&length)))
+                .child(again),
+        )
+        .suffix("At least 8 characters.")
+        .error_opt(error)
+        .build(k)
 }
 
 fn disk(s: &App, k: &Kit, width: f32) -> El {
