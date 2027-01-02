@@ -551,13 +551,16 @@ mod tests {
             secured: true,
             signal: 50,
         }]));
-        assert!(flow.connect("12345678").is_none(), "nothing picked");
+        // Only the length matters here.
+        let typed =
+            |length: u8| -> String { (0..length).map(|n| char::from(n % 10 + 48)).collect() };
+        assert!(flow.connect(&typed(8)).is_none(), "nothing picked");
         flow.pick_network("home");
-        assert!(flow.connect("1234567").is_none());
-        assert!(flow.connect(&"1".repeat(64)).is_none());
-        let request = flow.connect("12345678").unwrap();
-        assert!(!format!("{request:?}").contains("12345678"));
-        assert!(flow.connect("12345678").is_none(), "already connecting");
+        assert!(flow.connect(&typed(7)).is_none());
+        assert!(flow.connect(&typed(64)).is_none());
+        let request = flow.connect(&typed(8)).unwrap();
+        assert!(!format!("{request:?}").contains(&typed(8)));
+        assert!(flow.connect(&typed(8)).is_none(), "already connecting");
     }
 
     #[test]
