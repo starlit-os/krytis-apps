@@ -188,8 +188,16 @@ impl Flow {
                 self.network = Some(ssid);
             }
             Event::Disk(disk) => {
-                self.disks.retain(|d| d.id != disk.id);
-                self.disks.push(disk);
+                match self.disks.iter_mut().find(|d| d.id == disk.id) {
+                    Some(known) => {
+                        // Consent was for erasing what the disk held then.
+                        if *known != disk && self.consent == Some(disk.id) {
+                            self.consent = None;
+                        }
+                        *known = disk;
+                    }
+                    None => self.disks.push(disk),
+                }
             }
             Event::DiskGone(id) => {
                 self.disks.retain(|d| d.id != id);
@@ -419,6 +427,7 @@ impl Flow {
             self.disk = None;
             self.consent = None;
             self.target = None;
+            self.disk_lost = false;
             self.would_power = None;
         }
     }
@@ -590,6 +599,20 @@ mod tests {
         assert!(flow.disk().is_none());
         flow.toggle_consent();
         assert!(flow.install().is_none());
+    }
+
+    #[test]
+    fn consent_ends_when_the_disk_holds_something_else() {
+        let mut flow = at_review();
+        flow.toggle_consent();
+        flow.apply(Event::Disk(disk(1)));
+        assert!(flow.plan().is_some());
+        flow.apply(Event::Disk(Disk {
+            contents: Vec::new(),
+            bytes: 1,
+            ..disk(1)
+        }));
+        assert!(flow.plan().is_none());
     }
 
     #[test]

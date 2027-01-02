@@ -144,6 +144,24 @@ fn return_alone_never_erases_a_disk() {
 }
 
 #[test]
+fn return_presses_the_button_that_has_the_focus() {
+    let mut window = Window::open(Setup::default());
+    window
+        .0
+        .update(|s, tx| s.go(tx, |f| f.page = Page::Network));
+    window.wait(9.0);
+    window
+        .0
+        .update(|s, _| s.flow.pick_network("Björkhaga gäst"));
+    window.wait(0.1);
+    window.tab_to("connect");
+    window.enter();
+    window.wait(3.0);
+    assert_eq!(window.page(), Page::Network);
+    assert!(matches!(window.0.state.flow.link, Link::Wifi { .. }));
+}
+
+#[test]
 fn the_password_shows_nowhere_and_is_gone_when_connected() {
     let mut window = Window::open(Setup::default());
     window.wait(9.0);

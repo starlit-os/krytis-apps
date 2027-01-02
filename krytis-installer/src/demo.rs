@@ -67,7 +67,16 @@ pub struct Demo {
     /// Events with the time they are due, in no order.
     coming: Vec<(f64, Event)>,
     next_disk: u64,
+    disks: Vec<Disk>,
     plan: Option<Plan>,
+    attempt: Option<Attempt>,
+}
+
+/// An installation that was started.
+struct Attempt {
+    disk: Disk,
+    /// From when on its old contents are gone.
+    erased_at: Option<f64>,
 }
 
 const GB: u64 = 1_000_000_000;
@@ -81,7 +90,9 @@ impl Demo {
             unplug: None,
             coming: Vec::new(),
             next_disk: 1,
+            disks: Vec::new(),
             plan: None,
+            attempt: None,
         }
     }
 
@@ -118,6 +129,10 @@ impl Demo {
     }
 
     fn at(&mut self, due: f64, event: Event) {
+        if let Event::Disk(disk) = &event {
+            self.disks.retain(|d| d.id != disk.id);
+            self.disks.push(disk.clone());
+        }
         self.coming.push((due, event));
     }
 
@@ -202,6 +217,11 @@ impl Demo {
             }
             Request::Forget(_) => self.coming.retain(|(_, e)| !matches!(e, Event::Link(_))),
             Request::Install(plan) => {
+                let disk = self.disks.iter().find(|d| d.id == plan.disk).cloned();
+                self.attempt = disk.map(|disk| Attempt {
+                    disk,
+                    erased_at: None,
+                });
                 self.plan = Some(plan);
                 self.install(now);
             }
@@ -210,6 +230,33 @@ impl Demo {
                 self.at(now, Event::WouldPower(power, plan));
             }
         }
+    }
+
+    /// Fails the installation that is running on this disk, if there is one, and returns whether
+    /// the disk's old contents were gone already.
+    fn stop_attempt(&mut self, now: f64, disk: DiskId) -> Option<bool> {
+        let attempt = self.attempt.as_ref().filter(|a| a.disk.id == disk)?;
+        let erased = attempt.erased_at.is_some_and(|at| at <= now);
+        let before = self.coming.len();
+        self.coming.retain(|(_, event)| {
+            !matches!(
+                event,
+                Event::Progress { .. } | Event::Installed(_) | Event::Failed(_)
+            ) && !matches!(event, Event::Disk(d) if d.id == disk)
+        });
+        if self.coming.len() == before {
+            return None;
+        }
+        self.attempt = None;
+        self.at(
+            now,
+            Event::Failed(Failure {
+                reason: "The disk was disconnected.".into(),
+                disk_changed: erased,
+                details: "io.systemd.SysInstall.Run: No such device".into(),
+            }),
+        );
+        Some(erased)
     }
 
     fn install(&mut self, now: f64) {
@@ -237,10 +284,19 @@ impl Demo {
                 );
                 return;
             }
+            if step == Step::Partitions
+                && let Some(attempt) = &mut self.attempt
+            {
+                attempt.erased_at = Some(time);
+            }
             for p in percent..=end {
                 let part = f64::from(p - percent) / f64::from(end - percent);
                 let due = time + part * seconds;
                 if self.setup.scenario == Scenario::FailsLate && p > 47 {
+                    if let Some(attempt) = &self.attempt {
+                        let disk = unfinished(attempt.disk.clone());
+                        self.at(due, Event::Disk(disk));
+                    }
                     self.at(
                         due,
                         Event::Failed(Failure {
@@ -268,6 +324,18 @@ impl Demo {
     }
 }
 
+/// The disk after an installation that stopped halfway.
+fn unfinished(disk: Disk) -> Disk {
+    let all = Part {
+        name: "Unfinished installation".into(),
+        bytes: disk.bytes,
+    };
+    Disk {
+        contents: vec![all],
+        ..disk
+    }
+}
+
 impl Backend for Demo {
     fn send(&mut self, request: Request) {
         self.requests.push(request);
@@ -281,8 +349,13 @@ impl Backend for Demo {
         for request in std::mem::take(&mut self.requests) {
             self.handle(now, request);
         }
-        if let Some(disk) = self.unplug.take() {
+        if let Some(mut disk) = self.unplug.take() {
             self.at(now, Event::DiskGone(disk.id));
+            if let Some(erased) = self.stop_attempt(now, disk.id)
+                && erased
+            {
+                disk = unfinished(disk);
+            }
             let id = DiskId(self.next_disk);
             self.next_disk += 1;
             self.at(now + 4.0, Event::Disk(Disk { id, ..disk }));
@@ -318,5 +391,59 @@ mod tests {
         let returned = first(demo.poll(5.0)).unwrap();
         assert_eq!(returned.model, disk.model);
         assert_ne!(returned.id, disk.id);
+    }
+
+    /// Starts installing on the first disk.
+    fn installing(scenario: Scenario) -> (Demo, Disk) {
+        let mut demo = Demo::new(Setup {
+            scenario,
+            ..Setup::default()
+        });
+        demo.poll(0.0);
+        let disk = demo.disks[0].clone();
+        demo.send(Request::Install(Plan {
+            locale: "en_US.UTF-8",
+            xkb_layout: "us",
+            console_keymap: "us",
+            time_zone: "UTC",
+            name: "krytis".into(),
+            wifi: None,
+            disk: disk.id,
+        }));
+        demo.poll(10.0);
+        (demo, disk)
+    }
+
+    #[test]
+    fn a_disk_that_goes_away_fails_the_installation() {
+        for (when, erased) in [(10.1, false), (14.0, true)] {
+            let (mut demo, disk) = installing(Scenario::Laptop);
+            demo.unplug(disk.clone());
+            let events = demo.poll(when);
+            assert!(events.contains(&Event::DiskGone(disk.id)));
+            assert!(
+                events
+                    .iter()
+                    .any(|e| matches!(e, Event::Failed(f) if f.disk_changed == erased))
+            );
+            let later = demo.poll(100.0);
+            assert!(!later.iter().any(|e| matches!(e, Event::Installed(_))));
+            let returned = later.iter().find_map(|e| match e {
+                Event::Disk(d) => Some(d),
+                _ => None,
+            });
+            assert_eq!(returned.unwrap().contents == disk.contents, !erased);
+        }
+    }
+
+    #[test]
+    fn a_disk_that_was_erased_no_longer_shows_its_old_contents() {
+        let (mut demo, disk) = installing(Scenario::FailsLate);
+        let events = demo.poll(100.0);
+        let now = events.iter().find_map(|e| match e {
+            Event::Disk(d) if d.id == disk.id => Some(d),
+            _ => None,
+        });
+        assert_ne!(now.unwrap().contents, disk.contents);
     }
 }

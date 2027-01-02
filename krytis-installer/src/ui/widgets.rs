@@ -41,7 +41,7 @@ pub fn note(words: impl Into<String>) -> El {
         .w_full()
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub enum Look {
     /// What most people press next.
     Main,
@@ -76,10 +76,16 @@ pub fn button(
     look: Look,
     on_press: impl Fn(&mut App, &mut Tx) + 'static,
 ) -> El {
-    plain_button(k, label, look)
+    let button = plain_button(k, label, look)
         .on_press(on_press)
         .build(k)
-        .key(key)
+        .key(key);
+    // Without this, Enter goes to the page's default button, whatever has the focus.
+    if look == Look::Erase {
+        button
+    } else {
+        button.press_on_return()
+    }
 }
 
 /// A button that is drawn but can't be pressed yet.
