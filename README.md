@@ -8,6 +8,9 @@ has a tarball of the built app, which krytis-cachy installs.
 |---|---|
 | [`krytis-prompter`](krytis-prompter/) | Standalone GTK4 `org.gnome.keyring.SystemPrompter`: the password dialog for keyring unlocks (oo7, gnome-keyring, GCR clients) |
 
+[`krytis-installer`](krytis-installer/) is a prototype of a graphical installer for
+krytis-cachy. It only does dry runs, and it isn't released.
+
 ## Layout
 
 One tree per app, each a standalone Cargo package with its own `Cargo.lock`,

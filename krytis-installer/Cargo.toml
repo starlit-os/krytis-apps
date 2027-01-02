@@ -1,0 +1,55 @@
+[package]
+name = "krytis-installer"
+version = "0.0.0"
+edition = "2024"
+# Rune needs this Rust; pinned in mise.toml.
+rust-version = "1.99"
+description = "Prototype of a graphical installer for krytis-cachy: dry run only"
+repository = "https://github.com/starlit-os/krytis-apps"
+license = "MIT"
+publish = false
+
+[features]
+# Rune's --snap, --tree and --script in release builds. Debug builds always have them.
+tooling = ["rune/tooling"]
+
+[dependencies]
+# Every feature is named, because turning off the defaults also turns off the accessibility tree
+# and drawing on the CPU. No X11, media, web or image formats the installer doesn't use. Without
+# embedded-fonts the text uses the fonts of the system.
+rune = { git = "https://github.com/anomalyco/rune.git", rev = "b6370e54e9d383dc86559bfcff6ac5f9dedf7acf", default-features = false, features = [
+    "accessibility",
+    "cpu-boot",
+    "dbus",
+    "gles",
+    "png",
+    "svg",
+    "svg-raster",
+] }
+rune-kit = { git = "https://github.com/anomalyco/rune.git", rev = "b6370e54e9d383dc86559bfcff6ac5f9dedf7acf", default-features = false }
+zeroize = "1.8"
+
+[dev-dependencies]
+serde_json = "1"
+
+# Rune's own changes to these crates. Apps that build Rune have to apply them too, from the same
+# revision as above.
+[patch.crates-io]
+naga = { git = "https://github.com/anomalyco/rune.git", rev = "b6370e54e9d383dc86559bfcff6ac5f9dedf7acf" }
+parley_engine = { git = "https://github.com/anomalyco/rune.git", rev = "b6370e54e9d383dc86559bfcff6ac5f9dedf7acf" }
+wgpu = { git = "https://github.com/anomalyco/rune.git", rev = "b6370e54e9d383dc86559bfcff6ac5f9dedf7acf" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune.git", rev = "b6370e54e9d383dc86559bfcff6ac5f9dedf7acf" }
+winit = { git = "https://github.com/anomalyco/rune.git", rev = "b6370e54e9d383dc86559bfcff6ac5f9dedf7acf" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
